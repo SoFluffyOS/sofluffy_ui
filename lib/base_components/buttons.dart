@@ -77,13 +77,29 @@ enum ButtonVariant {
     }
   }
 
+  /// A ghost button's outline. In light mode, a step darker than the
+  /// dividers' [ColorData.neutral3], toward [ColorData.neutral4]: on a
+  /// light card, which the dividers' colour barely differs from, it reads
+  /// at a glance.
+  static Color outlineColor(BuildContext context) {
+    final colors = context.fluffyTheme.colors;
+    return switch (context.isDark) {
+      true => colors.neutral5,
+      false =>
+        Color.lerp(colors.neutral3, colors.neutral4, _lightOutlineDepth) ??
+            colors.neutral3,
+    };
+  }
+
+  /// How far from the dividers' colour toward the muted one a light
+  /// outline sits.
+  static const _lightOutlineDepth = 0.4;
+
   Color? getBorderColor(
     BuildContext context,
     ButtonState state,
     Color? fillColor,
   ) {
-    final isDark = context.isDark;
-    final theme = context.fluffyTheme;
     switch (this) {
       case ButtonVariant.destructive:
         return ButtonVariant.primary.getBorderColor(
@@ -109,8 +125,7 @@ enum ButtonVariant {
           return FluffyColors.transparent;
         }
         final baseColor =
-            fillColor?.withValues(alpha: 0.25) ??
-            (isDark ? theme.colors.neutral5 : theme.colors.neutral3);
+            fillColor?.withValues(alpha: 0.25) ?? outlineColor(context);
         if (state == ButtonState.disabled) {
           return baseColor.withValues(alpha: 0.5);
         }
