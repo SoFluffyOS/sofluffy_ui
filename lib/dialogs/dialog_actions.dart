@@ -56,18 +56,26 @@ class DialogActions extends StatelessWidget {
     final cancel = this.cancel;
     final secondary = this.secondary;
     final isSheet = DialogPresentationScope.of(context).isSheet;
+    if (isSheet && secondary != null) {
+      // The answers after Cancel keep their widths, and stack where they
+      // don't fit beside each other.
+      return Row(
+        children: [
+          if (cancel != null) ...[cancel, Spacing.h12],
+          Expanded(
+            child: OverflowBar(
+              spacing: Spacing.d8,
+              overflowSpacing: Spacing.d8,
+              alignment: MainAxisAlignment.end,
+              overflowAlignment: OverflowBarAlignment.end,
+              children: [secondary, primary],
+            ),
+          ),
+        ],
+      );
+    }
+
     if (isSheet) {
-      final trailing = switch (secondary) {
-        null => primary,
-        final Widget secondary => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(child: secondary),
-            Spacing.h8,
-            Flexible(child: primary),
-          ],
-        ),
-      };
       return Row(
         mainAxisAlignment: switch (cancel) {
           null => MainAxisAlignment.end,
@@ -75,7 +83,7 @@ class DialogActions extends StatelessWidget {
         },
         children: [
           if (cancel != null) ...[Flexible(child: cancel), Spacing.h12],
-          Flexible(child: trailing),
+          Flexible(child: primary),
         ],
       );
     }

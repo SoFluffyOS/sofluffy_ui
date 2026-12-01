@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
@@ -7,7 +8,7 @@ Future<void> _pump(
   required DialogPresentation presentation,
   required TargetPlatform platform,
 }) async {
-  tester.view.physicalSize = const Size(390, 844);
+  tester.view.physicalSize = const Size(640, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
@@ -20,17 +21,17 @@ Future<void> _pump(
           alignment: Alignment.topLeft,
           child: SizedBox(
             key: const Key('actions'),
-            width: 358,
+            width: 600,
             child: DialogPresentationScope(
               presentation: presentation,
               child: DialogActions(
                 cancel: DialogActions.button(label: 'Cancel', onPressed: () {}),
                 secondary: DialogActions.button(
-                  label: 'Stop',
+                  label: 'Stop All',
                   onPressed: () {},
                 ),
                 primary: DialogActions.button(
-                  label: 'Keep',
+                  label: 'Keep Running',
                   isPrimary: true,
                   onPressed: () {},
                 ),
@@ -58,11 +59,17 @@ void main() {
 
     final row = tester.getRect(find.byKey(const Key('actions')));
     final cancel = _button(tester, 'Cancel');
-    final stop = _button(tester, 'Stop');
-    final keep = _button(tester, 'Keep');
+    final stop = _button(tester, 'Stop All');
+    final keep = _button(tester, 'Keep Running');
     expect(cancel.left, row.left);
     expect(keep.right, row.right);
     expect(keep.left - stop.right, Spacing.d8);
+    for (final label in ['Cancel', 'Stop All', 'Keep Running']) {
+      final text = tester.renderObject<RenderParagraph>(
+        find.descendant(of: find.text(label), matching: find.byType(RichText)),
+      );
+      expect(text.didExceedMaxLines, isFalse, reason: '$label in full');
+    }
   });
 
   testWidgets('in a desktop card, the three sit in order at the end', (
@@ -75,8 +82,8 @@ void main() {
     );
 
     final cancel = _button(tester, 'Cancel');
-    final stop = _button(tester, 'Stop');
-    final keep = _button(tester, 'Keep');
+    final stop = _button(tester, 'Stop All');
+    final keep = _button(tester, 'Keep Running');
     expect(cancel.right, lessThan(stop.left));
     expect(stop.right, lessThan(keep.left));
     expect(keep.right, tester.getRect(find.byKey(const Key('actions'))).right);
