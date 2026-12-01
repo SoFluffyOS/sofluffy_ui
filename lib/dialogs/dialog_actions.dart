@@ -5,15 +5,25 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 /// A dialog's buttons, placed for how it was presented: in a desktop's
 /// card, [cancel] and [primary] side by side at the trailing end; in a
 /// card on a phone or a tablet, sharing the width; in a sheet, [cancel]
-/// at the leading edge and [primary] at the trailing one.
+/// at the leading edge and [primary] at the trailing one. A [secondary]
+/// answer sits just before [primary].
 class DialogActions extends StatelessWidget {
-  const DialogActions({super.key, required this.primary, this.cancel});
+  const DialogActions({
+    super.key,
+    required this.primary,
+    this.cancel,
+    this.secondary,
+  });
 
   /// The one filled button, which does what the dialog asks.
   final Widget primary;
 
   /// The button that leaves things as they are, such as Cancel.
   final Widget? cancel;
+
+  /// Another answer besides [primary], drawn as a ghost button, such as
+  /// Stop beside Keep Running.
+  final Widget? secondary;
 
   /// A dialog's button labelled [label]: filled when [isPrimary], in red
   /// when it also [isDestructive] (it deletes or discards), else a ghost
@@ -44,8 +54,20 @@ class DialogActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cancel = this.cancel;
+    final secondary = this.secondary;
     final isSheet = DialogPresentationScope.of(context).isSheet;
     if (isSheet) {
+      final trailing = switch (secondary) {
+        null => primary,
+        final Widget secondary => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(child: secondary),
+            Spacing.h8,
+            Flexible(child: primary),
+          ],
+        ),
+      };
       return Row(
         mainAxisAlignment: switch (cancel) {
           null => MainAxisAlignment.end,
@@ -53,7 +75,7 @@ class DialogActions extends StatelessWidget {
         },
         children: [
           if (cancel != null) ...[Flexible(child: cancel), Spacing.h12],
-          Flexible(child: primary),
+          Flexible(child: trailing),
         ],
       );
     }
@@ -70,13 +92,14 @@ class DialogActions extends StatelessWidget {
         alignment: WrapAlignment.end,
         spacing: Spacing.d8,
         runSpacing: Spacing.d8,
-        children: [?cancel, primary],
+        children: [?cancel, ?secondary, primary],
       );
     }
 
     return Row(
       children: [
         if (cancel != null) ...[Expanded(child: cancel), Spacing.h8],
+        if (secondary != null) ...[Expanded(child: secondary), Spacing.h8],
         Expanded(child: primary),
       ],
     );
