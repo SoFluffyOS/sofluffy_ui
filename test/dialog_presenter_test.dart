@@ -32,6 +32,7 @@ Future<void> _open(
   WidgetTester tester, {
   required DialogPresentation presentation,
   TargetPlatform platform = TargetPlatform.android,
+  bool isDestructive = false,
 }) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
@@ -56,6 +57,7 @@ Future<void> _open(
                 title: 'Discard changes?',
                 negativeText: 'Cancel',
                 positiveText: 'Discard',
+                isDestructive: isDestructive,
               ),
               child: const Text('open'),
             ),
@@ -96,6 +98,38 @@ void main() {
     );
     expect(cancel.left, lessThan(sheet.left + Spacing.d40));
     expect(discard.right, greaterThan(sheet.right - Spacing.d40));
+  });
+
+  Color fillOf(WidgetTester tester, String label) {
+    final container = tester.widget<AnimatedContainer>(
+      find.descendant(
+        of: find.ancestor(of: find.text(label), matching: find.byType(Button)),
+        matching: find.byType(AnimatedContainer),
+      ),
+    );
+    final decoration = container.decoration as ShapeDecoration?;
+    return decoration?.color ?? const Color(0x00000000);
+  }
+
+  testWidgets('a destructive confirmation fills its answer red, in a sheet '
+      'and in a card', (tester) async {
+    for (final presentation in DialogPresentation.values) {
+      await _open(tester, presentation: presentation, isDestructive: true);
+
+      expect(fillOf(tester, 'Discard'), FluffyColors.destructive);
+      final label = tester.widget<Text>(find.text('Discard'));
+      expect(label.style?.color, FluffyColors.white);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('any other confirmation keeps the accent', (tester) async {
+    await _open(tester, presentation: DialogPresentation.card);
+
+    expect(
+      fillOf(tester, 'Discard'),
+      FluffyThemeData.fallback().colors.primary,
+    );
   });
 
   testWidgets('a presenter asking for a card keeps the card', (tester) async {

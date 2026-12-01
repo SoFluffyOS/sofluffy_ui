@@ -25,6 +25,10 @@ class FluffyColors {
   /// A brighter red than [error], for what needs attention now.
   static const Color errorAccent = Color(0xFFFF5252);
 
+  /// The fill of a button that deletes or discards, with white text at
+  /// 5.4:1, light or dark.
+  static const Color destructive = Color(0xFFD70015);
+
   // Accent colors
   static const Color amber = Color(0xFFFFC107);
   static const Color amberLight = Color(0xFFFFCA28);

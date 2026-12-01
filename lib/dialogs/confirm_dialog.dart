@@ -7,13 +7,15 @@ enum ConfirmAction { positive, negative, dismiss }
 class ConfirmDialog {
   /// Asks [title], with [negativeText] and [positiveText] to answer: a
   /// card in the middle, or a sheet where a [DialogPresenter] asks for
-  /// one, as on a phone.
+  /// one, as on a phone. [isDestructive] draws [positiveText] in red, for
+  /// an answer that deletes or discards.
   static Future<ConfirmAction> show(
     BuildContext context, {
     required String title,
     String? message,
     required String negativeText,
     required String positiveText,
+    bool isDestructive = false,
     bool barrierDismissible = true,
     String barrierLabel = 'Dismiss',
   }) async {
@@ -48,6 +50,7 @@ class ConfirmDialog {
                   primary: DialogActions.button(
                     label: positiveText,
                     isPrimary: true,
+                    isDestructive: isDestructive,
                     onPressed: () => answer(ConfirmAction.positive),
                   ),
                 ),

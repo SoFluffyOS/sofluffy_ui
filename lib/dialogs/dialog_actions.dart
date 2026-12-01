@@ -15,18 +15,21 @@ class DialogActions extends StatelessWidget {
   /// The button that leaves things as they are, such as Cancel.
   final Widget? cancel;
 
-  /// A dialog's button labelled [label]: filled when [isPrimary], else a
-  /// ghost one.
+  /// A dialog's button labelled [label]: filled when [isPrimary], in red
+  /// when it also [isDestructive] (it deletes or discards), else a ghost
+  /// one.
   static Widget button({
     Key? key,
     required String label,
     required VoidCallback onPressed,
     bool isPrimary = false,
+    bool isDestructive = false,
   }) => Button(
     key: key,
-    variant: switch (isPrimary) {
-      true => ButtonVariant.primary,
-      false => ButtonVariant.ghost,
+    variant: switch ((isPrimary, isDestructive)) {
+      (true, true) => ButtonVariant.destructive,
+      (true, false) => ButtonVariant.primary,
+      (false, _) => ButtonVariant.ghost,
     },
     tooltip: label,
     label: label,

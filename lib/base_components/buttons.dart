@@ -34,7 +34,11 @@ double _contrastRatio(double firstLuminance, double secondLuminance) {
 enum ButtonVariant {
   primary,
   secondary,
-  ghost;
+  ghost,
+
+  /// A primary button for an action that deletes or discards, filled red
+  /// instead of the accent: Delete, Discard, Drop.
+  destructive;
 
   Color? getForegroundColor(
     BuildContext context,
@@ -44,6 +48,12 @@ enum ButtonVariant {
     final isDark = context.isDark;
     final theme = context.fluffyTheme;
     switch (this) {
+      case ButtonVariant.destructive:
+        return ButtonVariant.primary.getForegroundColor(
+          context,
+          state,
+          fillColor ?? FluffyColors.destructive,
+        );
       case ButtonVariant.primary:
         final baseColor = fillColor ?? theme.colors.primary;
         return _highestContrastColor(
@@ -76,6 +86,13 @@ enum ButtonVariant {
     final isDark = context.isDark;
     final theme = context.fluffyTheme;
     switch (this) {
+      case ButtonVariant.destructive:
+        return ButtonVariant.primary.getBorderColor(
+          context,
+          state,
+          fillColor ?? FluffyColors.destructive,
+        );
+
       /// ButtonVariant.primary.
       case ButtonVariant.primary:
         final baseColor = getBackgroundColor(context, state, fillColor);
@@ -121,6 +138,13 @@ enum ButtonVariant {
     final isDark = context.isDark;
     final theme = context.fluffyTheme;
     switch (this) {
+      case ButtonVariant.destructive:
+        return ButtonVariant.primary.getBackgroundColor(
+          context,
+          state,
+          fillColor ?? FluffyColors.destructive,
+        );
+
       /// ButtonVariant.primary.
       case ButtonVariant.primary:
         final baseColor = fillColor ?? theme.colors.primary;
@@ -245,7 +269,11 @@ class _ButtonState extends State<Button> {
   /// an outlined or dark button, the text colour around an accent one.
   Color _focusRingColor(BuildContext context) {
     final theme = context.fluffyTheme;
-    if (widget.variant != ButtonVariant.primary) return theme.colors.primary;
+    final isFilled = switch (widget.variant) {
+      ButtonVariant.primary || ButtonVariant.destructive => true,
+      ButtonVariant.secondary || ButtonVariant.ghost => false,
+    };
+    if (!isFilled) return theme.colors.primary;
     return context.isDark ? theme.colors.neutral1 : theme.colors.neutral7;
   }
 
