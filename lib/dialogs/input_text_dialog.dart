@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 class InputTextDialog {
+  /// Asks for one line of text; [kind] says what it holds, such as
+  /// [InputKind.code] for a branch or file name, typed as is.
   static Future<String?> show(
     BuildContext context, {
     required String title,
@@ -13,6 +15,7 @@ class InputTextDialog {
     required String confirmText,
     String initialValue = '',
     String barrierLabel = 'Dismiss',
+    InputKind kind = InputKind.text,
   }) async {
     // A prefilled value starts selected, so typing replaces it.
     final TextEditingController controller = TextEditingController.fromValue(
@@ -69,6 +72,7 @@ class InputTextDialog {
                     focusNode: focusNode,
                     label: labelText,
                     hintText: hintText,
+                    kind: kind,
                     onSubmitted: (_) => confirm(),
                   ),
                 ),
