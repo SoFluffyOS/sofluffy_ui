@@ -323,152 +323,165 @@ class _ButtonState extends State<Button> {
     return Semantics(
       button: true,
       enabled: _isEnabled,
-      child: ValueListenableBuilder(
-        valueListenable: stateNotifier,
-        builder: (context, state, _) {
-          return Tappable(
-            semanticLabel: widget.semanticLabel,
-            semanticButton: false,
-            onStateChanged: (newState) {
-              if (!_isEnabled) {
-                stateNotifier.value = ButtonState.disabled;
-                return;
-              }
-              switch (newState) {
-                case TappableState.normal:
-                  stateNotifier.value = ButtonState.normal;
-                  break;
-                case TappableState.hover:
-                  stateNotifier.value = ButtonState.hover;
-                  break;
-                case TappableState.focus:
-                  stateNotifier.value = ButtonState.focus;
-                  break;
-                case TappableState.pressed:
-                  stateNotifier.value = ButtonState.pressing;
-                  break;
-              }
-            },
-            enableAnimation: true,
-            enableHoverOverlay: false,
-            enableFocusBorder: false,
-            tooltip: widget.tooltip,
-            onTap: _isEnabled
-                ? () {
-                    HapticFeedback.lightImpact();
-                    widget.onPressed?.call();
-                  }
-                : null,
-            enableHover: widget.enableHover,
-            hoverOverlayBorderRadius: widget.radius ?? Spacing.d12,
-            hoverOverlayColorTint:
-                widget.color ??
-                widget.variant.getBackgroundColor(context, state, widget.color),
-            child: Builder(
-              builder: (context) {
-                final fgColor = widget.variant.getForegroundColor(
-                  context,
-                  state,
-                  widget.color,
-                );
-                return AnimatedContainer(
-                  foregroundDecoration: state == ButtonState.focus
-                      ? ShapeDecoration(
-                          shape: RoundedSuperellipseBorder(
-                            borderRadius: BorderRadius.all(
-                              Radius.circular(widget.radius ?? 12.0),
-                            ),
-                            side: BorderSide(
-                              color: _focusRingColor(context),
-                              width: Spacing.d2,
-                              strokeAlign: BorderSide.strokeAlignOutside,
-                            ),
-                          ),
-                        )
-                      : null,
-                  width: widget.width,
-                  height: widget.height,
-                  constraints: BoxConstraints(
-                    minHeight: isCompact ? Spacing.d32 : Spacing.d36,
-                  ),
-                  duration: const Duration(milliseconds: 400),
-                  curve: Curves.easeOut,
-                  padding:
-                      widget.padding ??
-                      (isCompact
-                          ? EdgeInsets.symmetric(
-                              horizontal: Spacing.d12,
-                              vertical: Spacing.d8,
-                            )
-                          : EdgeInsets.symmetric(
-                              horizontal: Spacing.d24,
-                              vertical: Spacing.d12,
-                            )),
-                  decoration: ShapeDecoration(
-                    color: widget.variant.getBackgroundColor(
-                      context,
-                      state,
-                      widget.color,
-                    ),
-                    shape: RoundedSuperellipseBorder(
-                      borderRadius: BorderRadius.all(
-                        Radius.circular(widget.radius ?? 12.0),
-                      ),
-                      side: BorderSide(
-                        style: widget.borderWidth == 0
-                            ? BorderStyle.none
-                            : BorderStyle.solid,
-                        color:
-                            widget.variant.getBorderColor(
-                              context,
-                              state,
-                              widget.color,
-                            ) ??
-                            FluffyColors.transparent,
-                        width: widget.borderWidth ?? Spacing.d2,
-                        strokeAlign: BorderSide.strokeAlignInside,
-                      ),
-                    ),
-                  ),
-                  child: IconTheme.merge(
-                    data: IconThemeData(color: fgColor),
-                    child: DefaultTextStyle.merge(
-                      style: TextStyle(color: fgColor),
-                      child: ButtonLabelRow(
-                        mainAxisSize:
-                            widget.mainAxisSize ??
-                            switch (fillsRow) {
-                              true => MainAxisSize.max,
-                              false => MainAxisSize.min,
-                            },
-                        mainAxisAlignment:
-                            widget.mainAxisAlignment ??
-                            MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          if (widget.icon != null) widget.icon!,
-                          if (widget.icon != null) SizedBox(width: Spacing.d8),
-                          switch (widget.titleExpand) {
-                            ButtonTitleExpand.shrink => Flexible(child: child),
-                            ButtonTitleExpand.expand => Expanded(child: child),
-                            // A long label, such as a translation, shortens
-                            // with an ellipsis where the button has a width
-                            // to keep to.
-                            ButtonTitleExpand.none => Flexible(child: child),
-                          },
-                          if (widget.trailingIcon != null) ...[
-                            SizedBox(width: Spacing.d8),
-                            widget.trailingIcon!,
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                );
+      // Its target's room stays while it's disabled, so a button that turns
+      // on, such as Commit once there's a message, keeps its size.
+      child: TouchTarget(
+        child: ValueListenableBuilder(
+          valueListenable: stateNotifier,
+          builder: (context, state, _) {
+            return Tappable(
+              semanticLabel: widget.semanticLabel,
+              semanticButton: false,
+              onStateChanged: (newState) {
+                if (!_isEnabled) {
+                  stateNotifier.value = ButtonState.disabled;
+                  return;
+                }
+                switch (newState) {
+                  case TappableState.normal:
+                    stateNotifier.value = ButtonState.normal;
+                    break;
+                  case TappableState.hover:
+                    stateNotifier.value = ButtonState.hover;
+                    break;
+                  case TappableState.focus:
+                    stateNotifier.value = ButtonState.focus;
+                    break;
+                  case TappableState.pressed:
+                    stateNotifier.value = ButtonState.pressing;
+                    break;
+                }
               },
-            ),
-          );
-        },
+              enableAnimation: true,
+              enableHoverOverlay: false,
+              enableFocusBorder: false,
+              tooltip: widget.tooltip,
+              onTap: _isEnabled
+                  ? () {
+                      HapticFeedback.lightImpact();
+                      widget.onPressed?.call();
+                    }
+                  : null,
+              enableHover: widget.enableHover,
+              hoverOverlayBorderRadius: widget.radius ?? Spacing.d12,
+              hoverOverlayColorTint:
+                  widget.color ??
+                  widget.variant.getBackgroundColor(
+                    context,
+                    state,
+                    widget.color,
+                  ),
+              child: Builder(
+                builder: (context) {
+                  final fgColor = widget.variant.getForegroundColor(
+                    context,
+                    state,
+                    widget.color,
+                  );
+                  return AnimatedContainer(
+                    foregroundDecoration: state == ButtonState.focus
+                        ? ShapeDecoration(
+                            shape: RoundedSuperellipseBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(widget.radius ?? 12.0),
+                              ),
+                              side: BorderSide(
+                                color: _focusRingColor(context),
+                                width: Spacing.d2,
+                                strokeAlign: BorderSide.strokeAlignOutside,
+                              ),
+                            ),
+                          )
+                        : null,
+                    width: widget.width,
+                    height: widget.height,
+                    constraints: BoxConstraints(
+                      minHeight: isCompact ? Spacing.d32 : Spacing.d36,
+                    ),
+                    duration: const Duration(milliseconds: 400),
+                    curve: Curves.easeOut,
+                    padding:
+                        widget.padding ??
+                        (isCompact
+                            ? EdgeInsets.symmetric(
+                                horizontal: Spacing.d12,
+                                vertical: Spacing.d8,
+                              )
+                            : EdgeInsets.symmetric(
+                                horizontal: Spacing.d24,
+                                vertical: Spacing.d12,
+                              )),
+                    decoration: ShapeDecoration(
+                      color: widget.variant.getBackgroundColor(
+                        context,
+                        state,
+                        widget.color,
+                      ),
+                      shape: RoundedSuperellipseBorder(
+                        borderRadius: BorderRadius.all(
+                          Radius.circular(widget.radius ?? 12.0),
+                        ),
+                        side: BorderSide(
+                          style: widget.borderWidth == 0
+                              ? BorderStyle.none
+                              : BorderStyle.solid,
+                          color:
+                              widget.variant.getBorderColor(
+                                context,
+                                state,
+                                widget.color,
+                              ) ??
+                              FluffyColors.transparent,
+                          width: widget.borderWidth ?? Spacing.d2,
+                          strokeAlign: BorderSide.strokeAlignInside,
+                        ),
+                      ),
+                    ),
+                    child: IconTheme.merge(
+                      data: IconThemeData(color: fgColor),
+                      child: DefaultTextStyle.merge(
+                        style: TextStyle(color: fgColor),
+                        child: ButtonLabelRow(
+                          mainAxisSize:
+                              widget.mainAxisSize ??
+                              switch (fillsRow) {
+                                true => MainAxisSize.max,
+                                false => MainAxisSize.min,
+                              },
+                          mainAxisAlignment:
+                              widget.mainAxisAlignment ??
+                              MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            if (widget.icon != null) widget.icon!,
+                            if (widget.icon != null)
+                              SizedBox(width: Spacing.d8),
+                            switch (widget.titleExpand) {
+                              ButtonTitleExpand.shrink => Flexible(
+                                child: child,
+                              ),
+                              ButtonTitleExpand.expand => Expanded(
+                                child: child,
+                              ),
+                              // A long label, such as a translation, shortens
+                              // with an ellipsis where the button has a width
+                              // to keep to.
+                              ButtonTitleExpand.none => Flexible(child: child),
+                            },
+                            if (widget.trailingIcon != null) ...[
+                              SizedBox(width: Spacing.d8),
+                              widget.trailingIcon!,
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            );
+          },
+        ),
       ),
     );
   }

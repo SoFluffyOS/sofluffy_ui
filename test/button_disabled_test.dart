@@ -74,4 +74,30 @@ void main() {
       isNot(FluffyColors.destructive.toARGB32()),
     );
   });
+
+  testWidgets("under a finger a disabled button keeps its target's size, so "
+      'it doesn\'t grow as it turns on', (tester) async {
+    Widget under(Widget button) => FluffyDensityScope(
+      density: FluffyDensity.compactTouch,
+      child: button,
+    );
+
+    await pump(
+      tester,
+      under(const Button(variant: ButtonVariant.primary, label: 'Commit')),
+    );
+    final disabled = tester.getSize(find.byType(Button));
+
+    await pump(
+      tester,
+      under(
+        Button(
+          variant: ButtonVariant.primary,
+          label: 'Commit',
+          onPressed: () {},
+        ),
+      ),
+    );
+    expect(tester.getSize(find.byType(Button)), disabled);
+  });
 }
