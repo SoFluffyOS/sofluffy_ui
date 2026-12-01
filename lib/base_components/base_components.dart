@@ -16,6 +16,7 @@ export 'fluffy_spinner.dart';
 export 'gentle_pulse.dart';
 export 'image_view.dart';
 export 'inner_shadow_wrapper.dart';
+export 'input_kind.dart';
 export 'input_text.dart';
 export 'link_text.dart';
 export 'list_item.dart';

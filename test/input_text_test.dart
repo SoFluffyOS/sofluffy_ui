@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
@@ -28,5 +29,64 @@ void main() {
     final inputTop = tester.getTopLeft(find.byType(EditableText)).dy;
 
     expect(hintTop, inputTop);
+  });
+
+  group('kind', () {
+    Future<EditableText> pumpField(
+      WidgetTester tester, {
+      InputKind kind = InputKind.text,
+      bool isPasswordField = false,
+    }) async {
+      await tester.pumpWidget(
+        FluffyTheme(
+          data: FluffyThemeData.fallback(),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Center(
+              child: SizedBox(
+                width: Spacing.d280,
+                child: InputText(kind: kind, isPasswordField: isPasswordField),
+              ),
+            ),
+          ),
+        ),
+      );
+      return tester.widget<EditableText>(find.byType(EditableText));
+    }
+
+    testWidgets('text keeps autocorrect, suggestions and smart punctuation', (
+      tester,
+    ) async {
+      final field = await pumpField(tester);
+
+      expect(field.autocorrect, isTrue);
+      expect(field.enableSuggestions, isTrue);
+      expect(field.smartQuotesType, SmartQuotesType.enabled);
+      expect(field.smartDashesType, SmartDashesType.enabled);
+    });
+
+    for (final kind in [InputKind.search, InputKind.code]) {
+      testWidgets('${kind.name} types the text as is', (tester) async {
+        final field = await pumpField(tester, kind: kind);
+
+        expect(field.autocorrect, isFalse);
+        expect(field.enableSuggestions, isFalse);
+        expect(field.smartQuotesType, SmartQuotesType.disabled);
+        expect(field.smartDashesType, SmartDashesType.disabled);
+      });
+    }
+
+    testWidgets('search asks for the keyboard\'s Search key', (tester) async {
+      final field = await pumpField(tester, kind: InputKind.search);
+
+      expect(field.textInputAction, TextInputAction.search);
+    });
+
+    testWidgets('a password field never autocorrects', (tester) async {
+      final field = await pumpField(tester, isPasswordField: true);
+
+      expect(field.autocorrect, isFalse);
+      expect(field.enableSuggestions, isFalse);
+    });
   });
 }
