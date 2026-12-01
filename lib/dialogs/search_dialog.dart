@@ -31,7 +31,16 @@ class SearchDialog<T> extends StatefulWidget {
     required String searchIcon,
     String barrierLabel = 'Dismiss',
   }) {
-    final fluffyTheme = context.fluffyTheme;
+    final themed = FluffyDialogTheme.follow(
+      context,
+      (_) => SearchDialog<T>(
+        onSearch: onSearch,
+        itemBuilder: itemBuilder,
+        onItemSelected: onItemSelected,
+        hintText: hintText,
+        searchIcon: searchIcon,
+      ),
+    );
     final route = DialogNavigatorScope.routeOf(context);
     return showGeneralDialog(
       context: route.context,
@@ -41,21 +50,9 @@ class SearchDialog<T> extends StatefulWidget {
       barrierColor: FluffyColors.barrier,
       transitionDuration: FluffyDurations.dialogTransition,
       transitionBuilder: (context, anim1, anim2, child) {
-        return FadeTransition(
-          opacity: anim1,
-          child: child,
-        );
+        return FadeTransition(opacity: anim1, child: child);
       },
-      pageBuilder: (context, anim1, anim2) => FluffyTheme(
-        data: fluffyTheme,
-        child: SearchDialog<T>(
-          onSearch: onSearch,
-          itemBuilder: itemBuilder,
-          onItemSelected: onItemSelected,
-          hintText: hintText,
-          searchIcon: searchIcon,
-        ),
-      ),
+      pageBuilder: (context, anim1, anim2) => themed(context),
     );
   }
 
@@ -205,9 +202,7 @@ class _SearchDialogState<T> extends State<SearchDialog<T>>
         ),
         child: Container(
           width: 600,
-          constraints: BoxConstraints(
-            maxHeight: maxHeight,
-          ),
+          constraints: BoxConstraints(maxHeight: maxHeight),
           decoration: ShapeDecoration(
             color: scaffoldBg,
             shape: RoundedSuperellipseBorder(
@@ -235,10 +230,7 @@ class _SearchDialogState<T> extends State<SearchDialog<T>>
                 ),
               ),
               if (_results.isNotEmpty || _isLoading)
-                Container(
-                  height: 1,
-                  color: dividerColor,
-                ),
+                Container(height: 1, color: dividerColor),
               switch (_isLoading) {
                 true => Container(
                   padding: EdgeInsets.all(Spacing.d24),
@@ -262,9 +254,7 @@ class _SearchDialogState<T> extends State<SearchDialog<T>>
                   child: Text(
                     'No results found',
                     style: theme.typography.base2.copyWith(
-                      color: onSurfaceColor.withValues(
-                        alpha: 0.5,
-                      ),
+                      color: onSurfaceColor.withValues(alpha: 0.5),
                     ),
                   ),
                 ),

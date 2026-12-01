@@ -17,7 +17,177 @@ class RadioOptionsDialog {
     String barrierLabel = 'Dismiss',
   }) async {
     final ValueNotifier<T?> notifier = ValueNotifier(initialValue);
-    final fluffyTheme = context.fluffyTheme;
+    final page = FluffyDialogTheme.follow(
+      context,
+      (context) {
+        final fluffyTheme = context.fluffyTheme;
+        final isDark = fluffyTheme.isDark;
+        final onSurfaceColor = isDark
+            ? fluffyTheme.colors.neutral1
+            : fluffyTheme.colors.neutral7;
+
+        void confirmSelected() {
+          final value = notifier.value;
+          if (value == null) return;
+          context.navigator.pop(value);
+        }
+
+        void moveSelection(int delta) {
+          if (values.isEmpty) return;
+
+          final current = notifier.value;
+          final currentIndex = current == null ? -1 : values.indexOf(current);
+          final startIndex = switch (currentIndex) {
+            >= 0 => currentIndex,
+            _ when delta > 0 => -1,
+            _ => 0,
+          };
+          notifier.value = values[(startIndex + delta) % values.length];
+        }
+
+        final targetPlatform = fluffyTheme.platform ?? defaultTargetPlatform;
+        final isDesktop = switch (targetPlatform) {
+          TargetPlatform.macOS ||
+          TargetPlatform.windows ||
+          TargetPlatform.linux => true,
+          _ => false,
+        };
+
+        final dialog = DialogCard(
+          title: Text(title),
+          contentPadding: EdgeInsets.zero,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (message case String message when message.isNotEmpty) ...[
+                Padding(
+                  padding: EdgeInsets.only(bottom: Spacing.d16),
+                  child: switch (useHtmlMessage) {
+                    true => HtmlWidget(
+                      message,
+                      textStyle: TextStyle(color: onSurfaceColor),
+                    ),
+                    false => Text(
+                      message,
+                      style: TextStyle(color: onSurfaceColor),
+                    ),
+                  },
+                ),
+              ],
+              ValueListenableBuilder(
+                valueListenable: notifier,
+                builder: (context, groupValue, child) {
+                  return SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final value in values)
+                          RadioIconListTile<T>(
+                            style: RadioIconListTileStyle.compact,
+                            expanded: true,
+                            value: value,
+                            groupValue: groupValue,
+                            onChanged: (value) {
+                              notifier.value = value;
+                            },
+                            title: itemLabelBuilder(value),
+                          ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+          actions: [
+            ValueListenableBuilder(
+              valueListenable: notifier,
+              builder: (context, groupValue, child) {
+                return Row(
+                  mainAxisAlignment: switch (isDesktop) {
+                    true => MainAxisAlignment.end,
+                    false => MainAxisAlignment.center,
+                  },
+                  children: switch (isDesktop) {
+                    true => [
+                      Button(
+                        variant: ButtonVariant.ghost,
+                        tooltip: cancelText,
+                        label: cancelText,
+                        mainAxisSize: MainAxisSize.min,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: Spacing.d16,
+                          vertical: Spacing.d8,
+                        ),
+                        onPressed: () {
+                          context.navigator.pop();
+                        },
+                      ),
+                      Spacing.h8,
+                      Button(
+                        enable: groupValue != null,
+                        variant: ButtonVariant.primary,
+                        tooltip: confirmText,
+                        label: confirmText,
+                        mainAxisSize: MainAxisSize.min,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: Spacing.d16,
+                          vertical: Spacing.d8,
+                        ),
+                        onPressed: () {
+                          confirmSelected();
+                        },
+                      ),
+                    ],
+                    false => [
+                      Expanded(
+                        child: Button(
+                          variant: ButtonVariant.ghost,
+                          tooltip: cancelText,
+                          label: cancelText,
+                          titleExpand: ButtonTitleExpand.shrink,
+                          onPressed: () {
+                            context.navigator.pop();
+                          },
+                        ),
+                      ),
+                      Spacing.h8,
+                      Expanded(
+                        child: Button(
+                          enable: groupValue != null,
+                          variant: ButtonVariant.primary,
+                          tooltip: confirmText,
+                          label: confirmText,
+                          titleExpand: ButtonTitleExpand.shrink,
+                          onPressed: () {
+                            confirmSelected();
+                          },
+                        ),
+                      ),
+                    ],
+                  },
+                );
+              },
+            ),
+          ],
+        );
+
+        return CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.enter): confirmSelected,
+            const SingleActivator(LogicalKeyboardKey.numpadEnter):
+                confirmSelected,
+            const SingleActivator(LogicalKeyboardKey.arrowUp): () {
+              moveSelection(-1);
+            },
+            const SingleActivator(LogicalKeyboardKey.arrowDown): () {
+              moveSelection(1);
+            },
+          },
+          child: Focus(autofocus: true, child: dialog),
+        );
+      },
+    );
     try {
       final route = DialogNavigatorScope.routeOf(context);
       final result = await showGeneralDialog(
@@ -30,189 +200,9 @@ class RadioOptionsDialog {
         barrierColor: FluffyColors.barrier,
         transitionDuration: FluffyDurations.dialogTransition,
         transitionBuilder: (context, anim1, anim2, child) {
-          return FluffyDialogTransition(
-            animation: anim1,
-            child: child,
-          );
+          return FluffyDialogTransition(animation: anim1, child: child);
         },
-        pageBuilder: (BuildContext context, anim1, anim2) {
-          final isDark = fluffyTheme.isDark;
-          final onSurfaceColor = isDark
-              ? fluffyTheme.colors.neutral1
-              : fluffyTheme.colors.neutral7;
-
-          void confirmSelected() {
-            final value = notifier.value;
-            if (value == null) return;
-            context.navigator.pop(value);
-          }
-
-          void moveSelection(int delta) {
-            if (values.isEmpty) return;
-
-            final current = notifier.value;
-            final currentIndex = current == null ? -1 : values.indexOf(current);
-            final startIndex = switch (currentIndex) {
-              >= 0 => currentIndex,
-              _ when delta > 0 => -1,
-              _ => 0,
-            };
-            notifier.value = values[(startIndex + delta) % values.length];
-          }
-
-          final targetPlatform = fluffyTheme.platform ?? defaultTargetPlatform;
-          final isDesktop = switch (targetPlatform) {
-            TargetPlatform.macOS ||
-            TargetPlatform.windows ||
-            TargetPlatform.linux => true,
-            _ => false,
-          };
-
-          final dialog = DialogCard(
-            title: Text(title),
-            contentPadding: EdgeInsets.zero,
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (message case String message when message.isNotEmpty) ...[
-                  Padding(
-                    padding: EdgeInsets.only(bottom: Spacing.d16),
-                    child: switch (useHtmlMessage) {
-                      true => HtmlWidget(
-                        message,
-                        textStyle: TextStyle(
-                          color: onSurfaceColor,
-                        ),
-                      ),
-                      false => Text(
-                        message,
-                        style: TextStyle(
-                          color: onSurfaceColor,
-                        ),
-                      ),
-                    },
-                  ),
-                ],
-                ValueListenableBuilder(
-                  valueListenable: notifier,
-                  builder: (context, groupValue, child) {
-                    return SingleChildScrollView(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (final value in values)
-                            RadioIconListTile<T>(
-                              style: RadioIconListTileStyle.compact,
-                              expanded: true,
-                              value: value,
-                              groupValue: groupValue,
-                              onChanged: (value) {
-                                notifier.value = value;
-                              },
-                              title: itemLabelBuilder(value),
-                            ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ),
-            actions: [
-              ValueListenableBuilder(
-                valueListenable: notifier,
-                builder: (context, groupValue, child) {
-                  return Row(
-                    mainAxisAlignment: switch (isDesktop) {
-                      true => MainAxisAlignment.end,
-                      false => MainAxisAlignment.center,
-                    },
-                    children: switch (isDesktop) {
-                      true => [
-                        Button(
-                          variant: ButtonVariant.ghost,
-                          tooltip: cancelText,
-                          label: cancelText,
-                          mainAxisSize: MainAxisSize.min,
-                          padding: EdgeInsets.symmetric(
-                            horizontal: Spacing.d16,
-                            vertical: Spacing.d8,
-                          ),
-                          onPressed: () {
-                            context.navigator.pop();
-                          },
-                        ),
-                        Spacing.h8,
-                        Button(
-                          enable: groupValue != null,
-                          variant: ButtonVariant.primary,
-                          tooltip: confirmText,
-                          label: confirmText,
-                          mainAxisSize: MainAxisSize.min,
-                          padding: EdgeInsets.symmetric(
-                            horizontal: Spacing.d16,
-                            vertical: Spacing.d8,
-                          ),
-                          onPressed: () {
-                            confirmSelected();
-                          },
-                        ),
-                      ],
-                      false => [
-                        Expanded(
-                          child: Button(
-                            variant: ButtonVariant.ghost,
-                            tooltip: cancelText,
-                            label: cancelText,
-                            titleExpand: ButtonTitleExpand.shrink,
-                            onPressed: () {
-                              context.navigator.pop();
-                            },
-                          ),
-                        ),
-                        Spacing.h8,
-                        Expanded(
-                          child: Button(
-                            enable: groupValue != null,
-                            variant: ButtonVariant.primary,
-                            tooltip: confirmText,
-                            label: confirmText,
-                            titleExpand: ButtonTitleExpand.shrink,
-                            onPressed: () {
-                              confirmSelected();
-                            },
-                          ),
-                        ),
-                      ],
-                    },
-                  );
-                },
-              ),
-            ],
-          );
-
-          return FluffyTheme(
-            data: fluffyTheme,
-            child: CallbackShortcuts(
-              bindings: {
-                const SingleActivator(LogicalKeyboardKey.enter):
-                    confirmSelected,
-                const SingleActivator(LogicalKeyboardKey.numpadEnter):
-                    confirmSelected,
-                const SingleActivator(LogicalKeyboardKey.arrowUp): () {
-                  moveSelection(-1);
-                },
-                const SingleActivator(LogicalKeyboardKey.arrowDown): () {
-                  moveSelection(1);
-                },
-              },
-              child: Focus(
-                autofocus: true,
-                child: dialog,
-              ),
-            ),
-          );
-        },
+        pageBuilder: (routeContext, anim1, anim2) => page(routeContext),
       );
 
       if (result is! T) {

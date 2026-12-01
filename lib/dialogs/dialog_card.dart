@@ -33,9 +33,7 @@ class DialogCard extends StatelessWidget {
     bool barrierDismissible = true,
     String barrierLabel = 'Dismiss',
   }) {
-    final fluffyTheme = context.fluffyTheme;
-    Widget themed(BuildContext dialogContext) =>
-        FluffyTheme(data: fluffyTheme, child: builder(dialogContext));
+    final themed = FluffyDialogTheme.follow(context, builder);
 
     final presenter = DialogPresenter.maybeOf(context);
     final presentation = switch (presenter) {
