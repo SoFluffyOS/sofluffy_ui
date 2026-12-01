@@ -3,7 +3,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
-Future<void> _open(WidgetTester tester) async {
+Future<void> _open(
+  WidgetTester tester, {
+  InputKind kind = InputKind.text,
+}) async {
   await tester.pumpWidget(
     FluffyTheme(
       data: FluffyThemeData.fallback(),
@@ -22,6 +25,7 @@ Future<void> _open(WidgetTester tester) async {
               cancelText: 'Cancel',
               confirmText: 'Rename',
               initialValue: 'feature/login',
+              kind: kind,
             ),
             child: const Text('open'),
           ),
@@ -74,5 +78,13 @@ void main() {
     expect(rename.right, moreOrLessEquals(row.right));
     expect(rename.left - cancel.right, moreOrLessEquals(Spacing.d8));
     expect(cancel.left, greaterThan(row.left));
+  });
+
+  testWidgets('types a branch name as is', (tester) async {
+    await _open(tester, kind: InputKind.code);
+
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.autocorrect, isFalse);
+    expect(field.enableSuggestions, isFalse);
   });
 }
