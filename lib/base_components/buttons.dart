@@ -8,11 +8,7 @@ enum ButtonState { normal, hover, focus, pressing, disabled }
 
 enum ButtonTitleExpand { none, shrink, expand }
 
-Color _highestContrastColor(
-  Color background,
-  Color first,
-  Color second,
-) {
+Color _highestContrastColor(Color background, Color first, Color second) {
   final backgroundLuminance = background.computeLuminance();
   final firstLuminance = first.computeLuminance();
   final secondLuminance = second.computeLuminance();
@@ -55,6 +51,9 @@ enum ButtonVariant {
           fillColor ?? FluffyColors.destructive,
         );
       case ButtonVariant.primary:
+        if (state == ButtonState.disabled) {
+          return isDark ? theme.colors.neutral4 : theme.colors.neutral5;
+        }
         final baseColor = fillColor ?? theme.colors.primary;
         return _highestContrastColor(
           baseColor,
@@ -147,10 +146,12 @@ enum ButtonVariant {
 
       /// ButtonVariant.primary.
       case ButtonVariant.primary:
-        final baseColor = fillColor ?? theme.colors.primary;
         if (state == ButtonState.disabled) {
-          return baseColor.withValues(alpha: 0.5);
+          return isDark
+              ? theme.colors.neutral5.withValues(alpha: 0.3)
+              : theme.colors.neutral3;
         }
+        final baseColor = fillColor ?? theme.colors.primary;
         if (state == ButtonState.hover) {
           return baseColor.withValues(alpha: 0.8);
         }
@@ -252,14 +253,19 @@ class Button extends StatefulWidget {
 
 class _ButtonState extends State<Button> {
   late final ValueNotifier<ButtonState> stateNotifier = ValueNotifier(
-    widget.enable ? ButtonState.normal : ButtonState.disabled,
+    _isEnabled ? ButtonState.normal : ButtonState.disabled,
   );
+
+  /// Whether it can be pressed: [Button.enable], with something to call,
+  /// as a Flutter button without `onPressed` is disabled.
+  bool get _isEnabled => widget.enable && widget.onPressed != null;
 
   @override
   void didUpdateWidget(covariant Button oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.enable != oldWidget.enable) {
-      stateNotifier.value = widget.enable
+    final wasEnabled = oldWidget.enable && oldWidget.onPressed != null;
+    if (_isEnabled != wasEnabled) {
+      stateNotifier.value = _isEnabled
           ? ButtonState.normal
           : ButtonState.disabled;
     }
@@ -316,7 +322,7 @@ class _ButtonState extends State<Button> {
     }
     return Semantics(
       button: true,
-      enabled: widget.enable,
+      enabled: _isEnabled,
       child: ValueListenableBuilder(
         valueListenable: stateNotifier,
         builder: (context, state, _) {
@@ -324,7 +330,7 @@ class _ButtonState extends State<Button> {
             semanticLabel: widget.semanticLabel,
             semanticButton: false,
             onStateChanged: (newState) {
-              if (!widget.enable) {
+              if (!_isEnabled) {
                 stateNotifier.value = ButtonState.disabled;
                 return;
               }
@@ -347,7 +353,7 @@ class _ButtonState extends State<Button> {
             enableHoverOverlay: false,
             enableFocusBorder: false,
             tooltip: widget.tooltip,
-            onTap: widget.enable
+            onTap: _isEnabled
                 ? () {
                     HapticFeedback.lightImpact();
                     widget.onPressed?.call();
@@ -406,9 +412,7 @@ class _ButtonState extends State<Button> {
                     ),
                     shape: RoundedSuperellipseBorder(
                       borderRadius: BorderRadius.all(
-                        Radius.circular(
-                          widget.radius ?? 12.0,
-                        ),
+                        Radius.circular(widget.radius ?? 12.0),
                       ),
                       side: BorderSide(
                         style: widget.borderWidth == 0
@@ -445,12 +449,8 @@ class _ButtonState extends State<Button> {
                           if (widget.icon != null) widget.icon!,
                           if (widget.icon != null) SizedBox(width: Spacing.d8),
                           switch (widget.titleExpand) {
-                            ButtonTitleExpand.shrink => Flexible(
-                              child: child,
-                            ),
-                            ButtonTitleExpand.expand => Expanded(
-                              child: child,
-                            ),
+                            ButtonTitleExpand.shrink => Flexible(child: child),
+                            ButtonTitleExpand.expand => Expanded(child: child),
                             // A long label, such as a translation, shortens
                             // with an ellipsis where the button has a width
                             // to keep to.
