@@ -1,7 +1,10 @@
 export 'confirm_dialog.dart';
 export 'content_dialog.dart';
+export 'dialog_actions.dart';
 export 'dialog_card.dart';
 export 'dialog_navigator_scope.dart';
+export 'dialog_presentation.dart';
+export 'dialog_presenter.dart';
 export 'fluffy_dialog_transition.dart';
 export 'input_slider_dialog.dart';
 export 'input_text_dialog.dart';

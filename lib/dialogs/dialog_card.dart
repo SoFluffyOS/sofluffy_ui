@@ -1,6 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
+/// A dialog's title, content and actions on a card of its own, in the
+/// middle of the screen; shown as a sheet, as a [DialogPresenter] may
+/// show it on a phone, the same without the card.
 class DialogCard extends StatelessWidget {
   final Widget? title;
   final Widget? content;
@@ -19,8 +22,63 @@ class DialogCard extends StatelessWidget {
     this.maxHeight,
   });
 
+  /// Shows [builder]'s dialog, one that draws its own card such as a
+  /// [DialogCard], from [context]: in the window's navigator under a
+  /// [DialogNavigatorScope], as a sheet where a [DialogPresenter] above
+  /// asks for one, else as a card in the middle. Tapping outside or
+  /// dragging the sheet away closes it when [barrierDismissible].
+  static Future<T?> show<T>(
+    BuildContext context, {
+    required WidgetBuilder builder,
+    bool barrierDismissible = true,
+    String barrierLabel = 'Dismiss',
+  }) {
+    final fluffyTheme = context.fluffyTheme;
+    Widget themed(BuildContext dialogContext) =>
+        FluffyTheme(data: fluffyTheme, child: builder(dialogContext));
+
+    final presenter = DialogPresenter.maybeOf(context);
+    final presentation = switch (presenter) {
+      final presenter? => presenter.presentationOf(context),
+      null => DialogPresentation.card,
+    };
+    if (presenter != null && presentation.isSheet) {
+      return presenter.showSheet<T>(
+        context,
+        themed,
+        presentation: presentation,
+        isDismissible: barrierDismissible,
+      );
+    }
+
+    final route = DialogNavigatorScope.routeOf(context);
+    return showGeneralDialog<T>(
+      context: route.context,
+      useRootNavigator: route.useRootNavigator,
+      barrierDismissible: barrierDismissible,
+      barrierLabel: barrierLabel,
+      barrierColor: FluffyColors.barrier,
+      transitionDuration: FluffyDurations.dialogTransition,
+      transitionBuilder: (context, animation, _, child) =>
+          FluffyDialogTransition(animation: animation, child: child),
+      pageBuilder: (dialogContext, _, _) => themed(dialogContext),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (DialogPresentationScope.of(context).isSheet) {
+      return Padding(
+        padding: EdgeInsets.fromLTRB(
+          Spacing.d20,
+          Spacing.d4,
+          Spacing.d20,
+          Spacing.d20,
+        ),
+        child: _buildBody(context, actionsGap: Spacing.v24),
+      );
+    }
+
     final theme = context.fluffyTheme;
     final isDark = context.isDark;
     final isDesktop = switch (context.fluffyTargetPlatform) {
@@ -53,12 +111,10 @@ class DialogCard extends StatelessWidget {
           },
         ),
         child: RoundCard(
-          padding: EdgeInsets.all(
-            switch (isDesktop) {
-              true => Spacing.d20,
-              false => Spacing.d24,
-            },
-          ),
+          padding: EdgeInsets.all(switch (isDesktop) {
+            true => Spacing.d20,
+            false => Spacing.d24,
+          }),
           color: scaffoldBg,
           borderColor: borderColor,
           child: ConstrainedBox(
@@ -79,54 +135,65 @@ class DialogCard extends StatelessWidget {
                 null => screenSize.height * 0.85,
               },
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (title case final heading?) ...[
-                  DefaultTextStyle(
-                    style: theme.typography.headline6.copyWith(
-                      color: switch (isDark) {
-                        true => theme.colors.neutral1,
-                        false => theme.colors.neutral7,
-                      },
-                      fontWeight: FontWeight.w600,
-                    ),
-                    child: heading,
-                  ),
-                  Spacing.v16,
-                ],
-                if (content case final body?) ...[
-                  Flexible(
-                    child: Padding(
-                      padding: switch (contentPadding) {
-                        final pad? => pad,
-                        null => EdgeInsets.zero,
-                      },
-                      child: DefaultTextStyle(
-                        style: theme.typography.base2.copyWith(
-                          color: switch (isDark) {
-                            true => theme.colors.neutral1,
-                            false => theme.colors.neutral7,
-                          },
-                        ),
-                        child: body,
-                      ),
-                    ),
-                  ),
-                ],
-                if (actions case final buttons? when buttons.isNotEmpty) ...[
-                  switch (isDesktop) {
-                    true => Spacing.v16,
-                    false => Spacing.v24,
-                  },
-                  ...buttons,
-                ],
-              ],
+            child: _buildBody(
+              context,
+              actionsGap: switch (isDesktop) {
+                true => Spacing.v16,
+                false => Spacing.v24,
+              },
             ),
           ),
         ),
       ),
+    );
+  }
+
+  /// The title, content and actions, [actionsGap] above the actions.
+  Widget _buildBody(BuildContext context, {required Widget actionsGap}) {
+    final theme = context.fluffyTheme;
+    final isDark = context.isDark;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (title case final heading?) ...[
+          DefaultTextStyle(
+            style: theme.typography.headline6.copyWith(
+              color: switch (isDark) {
+                true => theme.colors.neutral1,
+                false => theme.colors.neutral7,
+              },
+              fontWeight: FontWeight.w600,
+            ),
+            child: heading,
+          ),
+          Spacing.v16,
+        ],
+        if (content case final body?) ...[
+          Flexible(
+            child: Padding(
+              padding: switch (contentPadding) {
+                final pad? => pad,
+                null => EdgeInsets.zero,
+              },
+              child: DefaultTextStyle(
+                style: theme.typography.base2.copyWith(
+                  color: switch (isDark) {
+                    true => theme.colors.neutral1,
+                    false => theme.colors.neutral7,
+                  },
+                ),
+                child: body,
+              ),
+            ),
+          ),
+        ],
+        if (actions case final buttons? when buttons.isNotEmpty) ...[
+          actionsGap,
+          ...buttons,
+        ],
+      ],
     );
   }
 }

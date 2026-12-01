@@ -60,12 +60,7 @@ void main() {
 
     final actions = find.ancestor(
       of: find.text('Rename'),
-      matching: find.byWidgetPredicate(
-        (widget) =>
-            widget is Row &&
-            widget.children.length == 3 &&
-            widget.mainAxisAlignment == MainAxisAlignment.end,
-      ),
+      matching: find.byType(DialogActions),
     );
     final row = tester.getRect(actions.first);
     final rename = tester.getRect(

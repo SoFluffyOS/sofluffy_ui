@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
@@ -6,6 +5,9 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 enum ConfirmAction { positive, negative, dismiss }
 
 class ConfirmDialog {
+  /// Asks [title], with [negativeText] and [positiveText] to answer: a
+  /// card in the middle, or a sheet where a [DialogPresenter] asks for
+  /// one, as on a phone.
   static Future<ConfirmAction> show(
     BuildContext context, {
     required String title,
@@ -15,126 +17,47 @@ class ConfirmDialog {
     bool barrierDismissible = true,
     String barrierLabel = 'Dismiss',
   }) async {
-    final fluffyTheme = context.fluffyTheme;
-    final route = DialogNavigatorScope.routeOf(context);
-    final result = await showGeneralDialog(
-      context: route.context,
-      useRootNavigator: route.useRootNavigator,
+    final result = await DialogCard.show<ConfirmAction>(
+      context,
       barrierDismissible: barrierDismissible,
       barrierLabel: barrierLabel,
-      barrierColor: FluffyColors.barrier,
-      transitionDuration: FluffyDurations.dialogTransition,
-      transitionBuilder: (context, anim1, anim2, child) {
-        return FluffyDialogTransition(
-          animation: anim1,
-          child: child,
-        );
-      },
-      pageBuilder: (BuildContext context, anim1, anim2) {
-        final targetPlatform = fluffyTheme.platform ?? defaultTargetPlatform;
-        final isDesktop = switch (targetPlatform) {
-          TargetPlatform.macOS ||
-          TargetPlatform.windows ||
-          TargetPlatform.linux => true,
-          _ => false,
-        };
+      builder: (context) {
+        void answer(ConfirmAction action) => context.navigator.pop(action);
 
-        final dialog = DialogCard(
-          title: Text(title),
-          content: switch (message) {
-            final m? when m.isNotEmpty => Text(m),
-            _ => null,
+        return CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.enter): () =>
+                answer(ConfirmAction.positive),
+            const SingleActivator(LogicalKeyboardKey.numpadEnter): () =>
+                answer(ConfirmAction.positive),
           },
-          actions: [
-            Row(
-              mainAxisAlignment: switch (isDesktop) {
-                true => MainAxisAlignment.end,
-                false => MainAxisAlignment.center,
+          child: Focus(
+            autofocus: true,
+            child: DialogCard(
+              title: Text(title),
+              content: switch (message) {
+                final m? when m.isNotEmpty => Text(m),
+                _ => null,
               },
-              children: switch (isDesktop) {
-                true => [
-                  Button(
-                    variant: ButtonVariant.ghost,
-                    tooltip: negativeText,
+              actions: [
+                DialogActions(
+                  cancel: DialogActions.button(
                     label: negativeText,
-                    mainAxisSize: MainAxisSize.min,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: Spacing.d16,
-                      vertical: Spacing.d8,
-                    ),
-                    onPressed: () {
-                      context.navigator.pop(ConfirmAction.negative);
-                    },
+                    onPressed: () => answer(ConfirmAction.negative),
                   ),
-                  Spacing.h8,
-                  Button(
-                    variant: ButtonVariant.primary,
-                    tooltip: positiveText,
+                  primary: DialogActions.button(
                     label: positiveText,
-                    mainAxisSize: MainAxisSize.min,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: Spacing.d16,
-                      vertical: Spacing.d8,
-                    ),
-                    onPressed: () {
-                      context.navigator.pop(ConfirmAction.positive);
-                    },
+                    isPrimary: true,
+                    onPressed: () => answer(ConfirmAction.positive),
                   ),
-                ],
-                false => [
-                  Expanded(
-                    child: Button(
-                      variant: ButtonVariant.ghost,
-                      tooltip: negativeText,
-                      label: negativeText,
-                      titleExpand: ButtonTitleExpand.shrink,
-                      onPressed: () {
-                        context.navigator.pop(ConfirmAction.negative);
-                      },
-                    ),
-                  ),
-                  Spacing.h8,
-                  Expanded(
-                    child: Button(
-                      variant: ButtonVariant.primary,
-                      tooltip: positiveText,
-                      label: positiveText,
-                      titleExpand: ButtonTitleExpand.shrink,
-                      onPressed: () {
-                        context.navigator.pop(ConfirmAction.positive);
-                      },
-                    ),
-                  ),
-                ],
-              },
-            ),
-          ],
-        );
-
-        return FluffyTheme(
-          data: fluffyTheme,
-          child: CallbackShortcuts(
-            bindings: {
-              const SingleActivator(LogicalKeyboardKey.enter): () {
-                context.navigator.pop(ConfirmAction.positive);
-              },
-              const SingleActivator(LogicalKeyboardKey.numpadEnter): () {
-                context.navigator.pop(ConfirmAction.positive);
-              },
-            },
-            child: Focus(
-              autofocus: true,
-              child: dialog,
+                ),
+              ],
             ),
           ),
         );
       },
     );
 
-    if (result is! ConfirmAction) {
-      return ConfirmAction.dismiss;
-    }
-
-    return result;
+    return result ?? ConfirmAction.dismiss;
   }
 }

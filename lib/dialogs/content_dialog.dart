@@ -1,9 +1,12 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 class ContentDialog {
+  /// Shows [content], as HTML with [useHtmlWidget], with up to three
+  /// buttons: [negativeText] and [positiveText] side by side, and
+  /// [neutralText] under them, which only closes it. A card in the
+  /// middle, or a sheet where a [DialogPresenter] asks for one.
   static Future<ConfirmAction> show(
     BuildContext context, {
     String? title,
@@ -15,189 +18,96 @@ class ContentDialog {
     String barrierLabel = 'Dismiss',
   }) async {
     final controller = ScrollController();
-    final fluffyTheme = context.fluffyTheme;
     try {
-      final route = DialogNavigatorScope.routeOf(context);
-      final result = await showGeneralDialog(
-        context: route.context,
-        useRootNavigator: DialogNavigatorScope.routeOf(
-          context,
-        ).useRootNavigator,
-        barrierDismissible: true,
+      final result = await DialogCard.show<ConfirmAction>(
+        context,
         barrierLabel: barrierLabel,
-        barrierColor: FluffyColors.barrier,
-        transitionDuration: FluffyDurations.dialogTransition,
-        transitionBuilder: (context, anim1, anim2, child) {
-          return FluffyDialogTransition(
-            animation: anim1,
-            child: child,
-          );
-        },
-        pageBuilder: (BuildContext context, anim1, anim2) {
+        builder: (context) {
+          void answer(ConfirmAction action) => context.navigator.pop(action);
+          void close() => context.navigator.pop();
           void submitPrimaryAction() {
             if (positiveText != null) {
-              context.navigator.pop(ConfirmAction.positive);
+              answer(ConfirmAction.positive);
               return;
             }
             if (neutralText != null) {
-              context.navigator.pop();
+              close();
             }
           }
 
-          final targetPlatform = fluffyTheme.platform ?? defaultTargetPlatform;
-          final isDesktop = switch (targetPlatform) {
-            TargetPlatform.macOS ||
-            TargetPlatform.windows ||
-            TargetPlatform.linux => true,
-            _ => false,
+          final negative = switch (negativeText) {
+            final label? => DialogActions.button(
+              label: label,
+              onPressed: () => answer(ConfirmAction.negative),
+            ),
+            null => null,
+          };
+          final positive = switch (positiveText) {
+            final label? => DialogActions.button(
+              label: label,
+              isPrimary: true,
+              onPressed: () => answer(ConfirmAction.positive),
+            ),
+            null => null,
+          };
+          final neutral = switch (neutralText) {
+            final label? => DialogActions.button(
+              label: label,
+              isPrimary: true,
+              onPressed: close,
+            ),
+            null => null,
           };
 
-          final dialog = DialogCard(
-            title: switch (title) {
-              final t? => Text(t),
-              null => null,
+          return CallbackShortcuts(
+            bindings: {
+              const SingleActivator(LogicalKeyboardKey.enter):
+                  submitPrimaryAction,
+              const SingleActivator(LogicalKeyboardKey.numpadEnter):
+                  submitPrimaryAction,
             },
-            content: RawScrollbar(
-              controller: controller,
-              child: SingleChildScrollView(
-                controller: controller,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    switch (useHtmlWidget) {
-                      true => HtmlWidget(content),
-                      false => Text(content),
-                    },
-                  ],
-                ),
-              ),
-            ),
-            actions: [
-              Row(
-                mainAxisAlignment: switch (isDesktop) {
-                  true => MainAxisAlignment.end,
-                  false => MainAxisAlignment.center,
+            child: Focus(
+              autofocus: true,
+              child: DialogCard(
+                title: switch (title) {
+                  final t? => Text(t),
+                  null => null,
                 },
-                children: [
-                  if (negativeText case final neg?)
-                    switch (isDesktop) {
-                      true => Button(
-                        tooltip: neg,
-                        variant: ButtonVariant.ghost,
-                        label: neg,
-                        mainAxisSize: MainAxisSize.min,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: Spacing.d16,
-                          vertical: Spacing.d8,
-                        ),
-                        onPressed: () {
-                          context.navigator.pop(ConfirmAction.negative);
+                content: RawScrollbar(
+                  controller: controller,
+                  child: SingleChildScrollView(
+                    controller: controller,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        switch (useHtmlWidget) {
+                          true => HtmlWidget(content),
+                          false => Text(content),
                         },
-                      ),
-                      false => Expanded(
-                        child: Button(
-                          tooltip: neg,
-                          variant: ButtonVariant.ghost,
-                          label: neg,
-                          titleExpand: ButtonTitleExpand.shrink,
-                          onPressed: () {
-                            context.navigator.pop(ConfirmAction.negative);
-                          },
-                        ),
-                      ),
-                    },
-                  if (negativeText != null && positiveText != null) Spacing.h8,
-                  if (positiveText case final pos?)
-                    switch (isDesktop) {
-                      true => Button(
-                        tooltip: pos,
-                        variant: ButtonVariant.primary,
-                        label: pos,
-                        mainAxisSize: MainAxisSize.min,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: Spacing.d16,
-                          vertical: Spacing.d8,
-                        ),
-                        onPressed: () {
-                          context.navigator.pop(ConfirmAction.positive);
-                        },
-                      ),
-                      false => Expanded(
-                        child: Button(
-                          tooltip: pos,
-                          variant: ButtonVariant.primary,
-                          label: pos,
-                          titleExpand: ButtonTitleExpand.shrink,
-                          onPressed: () {
-                            context.navigator.pop(ConfirmAction.positive);
-                          },
-                        ),
-                      ),
-                    },
-                ],
-              ),
-              if (negativeText != null || positiveText != null) Spacing.v8,
-              if (neutralText case final neutral?)
-                Row(
-                  mainAxisAlignment: switch (isDesktop) {
-                    true => MainAxisAlignment.end,
-                    false => MainAxisAlignment.center,
-                  },
-                  children: [
-                    switch (isDesktop) {
-                      true => Button(
-                        variant: ButtonVariant.primary,
-                        tooltip: neutral,
-                        label: neutral,
-                        mainAxisSize: MainAxisSize.min,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: Spacing.d16,
-                          vertical: Spacing.d8,
-                        ),
-                        onPressed: () {
-                          context.navigator.pop();
-                        },
-                      ),
-                      false => Expanded(
-                        child: Button(
-                          variant: ButtonVariant.primary,
-                          tooltip: neutral,
-                          label: neutral,
-                          titleExpand: ButtonTitleExpand.shrink,
-                          onPressed: () {
-                            context.navigator.pop();
-                          },
-                        ),
-                      ),
-                    },
-                  ],
+                      ],
+                    ),
+                  ),
                 ),
-            ],
-          );
-
-          return FluffyTheme(
-            data: fluffyTheme,
-            child: CallbackShortcuts(
-              bindings: {
-                const SingleActivator(LogicalKeyboardKey.enter):
-                    submitPrimaryAction,
-                const SingleActivator(LogicalKeyboardKey.numpadEnter):
-                    submitPrimaryAction,
-              },
-              child: Focus(
-                autofocus: true,
-                child: dialog,
+                actions: [
+                  switch ((positive, negative)) {
+                    (final primary?, final cancel) => DialogActions(
+                      cancel: cancel,
+                      primary: primary,
+                    ),
+                    (null, final cancel?) => DialogActions(primary: cancel),
+                    (null, null) => null,
+                  },
+                  if ((positive ?? negative) != null && neutral != null)
+                    Spacing.v8,
+                  if (neutral != null) DialogActions(primary: neutral),
+                ].nonNulls.toList(),
               ),
             ),
           );
         },
       );
 
-      if (result is! ConfirmAction) {
-        return ConfirmAction.dismiss;
-      }
-
-      return result;
+      return result ?? ConfirmAction.dismiss;
     } finally {
       controller.dispose();
     }

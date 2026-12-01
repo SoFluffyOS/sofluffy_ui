@@ -1,0 +1,81 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart';
+
+/// A dialog's buttons, placed for how it was presented: in a desktop's
+/// card, [cancel] and [primary] side by side at the trailing end; in a
+/// card on a phone or a tablet, sharing the width; in a sheet, [cancel]
+/// at the leading edge and [primary] at the trailing one.
+class DialogActions extends StatelessWidget {
+  const DialogActions({super.key, required this.primary, this.cancel});
+
+  /// The one filled button, which does what the dialog asks.
+  final Widget primary;
+
+  /// The button that leaves things as they are, such as Cancel.
+  final Widget? cancel;
+
+  /// A dialog's button labelled [label]: filled when [isPrimary], else a
+  /// ghost one.
+  static Widget button({
+    Key? key,
+    required String label,
+    required VoidCallback onPressed,
+    bool isPrimary = false,
+  }) => Button(
+    key: key,
+    variant: switch (isPrimary) {
+      true => ButtonVariant.primary,
+      false => ButtonVariant.ghost,
+    },
+    tooltip: label,
+    label: label,
+    mainAxisSize: MainAxisSize.min,
+    padding: EdgeInsets.symmetric(
+      horizontal: Spacing.d16,
+      vertical: Spacing.d8,
+    ),
+    onPressed: onPressed,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final cancel = this.cancel;
+    final isSheet = DialogPresentationScope.of(context).isSheet;
+    if (isSheet) {
+      return Row(
+        mainAxisAlignment: switch (cancel) {
+          null => MainAxisAlignment.end,
+          _ => MainAxisAlignment.spaceBetween,
+        },
+        children: [
+          if (cancel != null) ...[Flexible(child: cancel), Spacing.h12],
+          Flexible(child: primary),
+        ],
+      );
+    }
+
+    final isDesktop = switch (context.maybeFluffyTheme?.platform ??
+        defaultTargetPlatform) {
+      TargetPlatform.macOS ||
+      TargetPlatform.windows ||
+      TargetPlatform.linux => true,
+      _ => false,
+    };
+    if (isDesktop) {
+      return Wrap(
+        alignment: WrapAlignment.end,
+        spacing: Spacing.d8,
+        runSpacing: Spacing.d8,
+        children: [?cancel, primary],
+      );
+    }
+
+    return Row(
+      children: [
+        if (cancel != null) ...[Expanded(child: cancel), Spacing.h8],
+        Expanded(child: primary),
+      ],
+    );
+  }
+}
