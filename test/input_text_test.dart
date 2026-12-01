@@ -89,4 +89,25 @@ void main() {
       expect(field.enableSuggestions, isFalse);
     });
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('the system keyboard takes the ${brightness.name} theme', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        FluffyTheme(
+          data: FluffyThemeData.fallback().copyWith(brightness: brightness),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Center(
+              child: SizedBox(width: Spacing.d280, child: const InputText()),
+            ),
+          ),
+        ),
+      );
+
+      final field = tester.widget<EditableText>(find.byType(EditableText));
+      expect(field.keyboardAppearance, brightness);
+    });
+  }
 }

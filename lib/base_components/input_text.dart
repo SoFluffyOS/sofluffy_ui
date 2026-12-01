@@ -376,6 +376,7 @@ class _InputTextState extends State<InputText>
                                   backgroundCursorColor: isDark
                                       ? theme.colors.neutral5
                                       : theme.colors.neutral3,
+                                  keyboardAppearance: theme.brightness,
                                   cursorHeight: widget.cursorHeight,
                                   cursorWidth: widget.cursorWidth,
                                   obscureText: widget.obscureText,
