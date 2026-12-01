@@ -49,6 +49,11 @@ class InputText extends StatefulWidget {
   final List<String>? autoFillHints;
   final TextInputType? keyboardType;
 
+  /// What the field holds: [InputKind.search] and [InputKind.code] turn
+  /// off autocorrect, suggestions and smart punctuation, which a query, a
+  /// glob or a name would otherwise get on a phone's keyboard.
+  final InputKind kind;
+
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final VoidCallback? onEditingComplete;
@@ -84,6 +89,7 @@ class InputText extends StatefulWidget {
     this.suffix,
     this.autoFillHints,
     this.keyboardType,
+    this.kind = InputKind.text,
     this.onChanged,
     this.onSubmitted,
     this.onEditingComplete,
@@ -375,13 +381,19 @@ class _InputTextState extends State<InputText>
                                   cursorHeight: widget.cursorHeight,
                                   cursorWidth: widget.cursorWidth,
                                   obscureText: widget.obscureText,
-                                  autocorrect: !widget.isPasswordField,
+                                  autocorrect:
+                                      !widget.isPasswordField &&
+                                      widget.kind.autocorrects,
                                   enableIMEPersonalizedLearning:
                                       switch (widget.isPasswordField) {
                                         true => false,
                                         false => true,
                                       },
-                                  enableSuggestions: !widget.isPasswordField,
+                                  enableSuggestions:
+                                      !widget.isPasswordField &&
+                                      widget.kind.suggests,
+                                  smartQuotesType: widget.kind.smartQuotesType,
+                                  smartDashesType: widget.kind.smartDashesType,
                                   enableInteractiveSelection: selectionEnabled,
                                   autofillHints: widget.isPasswordField
                                       ? [AutofillHints.password]
@@ -403,7 +415,9 @@ class _InputTextState extends State<InputText>
                                   onChanged: widget.onChanged,
                                   onSubmitted: widget.onSubmitted,
                                   onEditingComplete: widget.onEditingComplete,
-                                  textInputAction: widget.textInputAction,
+                                  textInputAction:
+                                      widget.textInputAction ??
+                                      widget.kind.inputAction,
                                 ),
                               ),
                             ],
