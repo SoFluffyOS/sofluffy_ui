@@ -224,9 +224,7 @@ class _InputTextState extends State<InputText>
       color: getTextColor(context),
     );
     final placeholderStyle = baseTextStyle.copyWith(
-      color: context.isDark
-          ? theme.colors.neutral4.withValues(alpha: 0.5)
-          : theme.colors.neutral5,
+      color: placeholderColor(context),
     );
 
     final resolvedPadding =
@@ -458,6 +456,17 @@ class _InputTextState extends State<InputText>
         ],
       ),
     );
+  }
+
+  /// The muted text colour, as menus draw it, made dark or light enough
+  /// to read at 4.5:1 on the field.
+  Color placeholderColor(BuildContext context) {
+    final colors = context.fluffyTheme.colors;
+    final (muted, text) = switch (context.isDark) {
+      true => (colors.neutral4, colors.neutral1),
+      false => (colors.neutral5, colors.neutral7),
+    };
+    return readableOn(muted, getBackgroundColor(context), toward: text);
   }
 
   Color getBackgroundColor(BuildContext context) {
