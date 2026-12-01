@@ -72,20 +72,24 @@ void main() {
     }
   });
 
-  testWidgets('in a desktop card, the three sit in order at the end', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      presentation: DialogPresentation.card,
-      platform: TargetPlatform.macOS,
-    );
+  for (final platform in [TargetPlatform.macOS, TargetPlatform.iOS]) {
+    testWidgets('$platform: in a card, the three sit together, in order, '
+        'at the end', (tester) async {
+      await _pump(
+        tester,
+        presentation: DialogPresentation.card,
+        platform: platform,
+      );
 
-    final cancel = _button(tester, 'Cancel');
-    final stop = _button(tester, 'Stop All');
-    final keep = _button(tester, 'Keep Running');
-    expect(cancel.right, lessThan(stop.left));
-    expect(stop.right, lessThan(keep.left));
-    expect(keep.right, tester.getRect(find.byKey(const Key('actions'))).right);
-  });
+      final cancel = _button(tester, 'Cancel');
+      final stop = _button(tester, 'Stop All');
+      final keep = _button(tester, 'Keep Running');
+      expect(stop.left - cancel.right, Spacing.d8);
+      expect(keep.left - stop.right, Spacing.d8);
+      expect(
+        keep.right,
+        tester.getRect(find.byKey(const Key('actions'))).right,
+      );
+    });
+  }
 }

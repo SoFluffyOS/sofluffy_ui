@@ -1,12 +1,10 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
-/// A dialog's buttons, placed for how it was presented: in a desktop's
-/// card, [cancel] and [primary] side by side at the trailing end; in a
-/// card on a phone or a tablet, sharing the width; in a sheet, [cancel]
-/// at the leading edge and [primary] at the trailing one. A [secondary]
-/// answer sits just before [primary].
+/// A dialog's buttons, placed for how it was presented: in a card, on a
+/// desktop or a tablet, [cancel] and [primary] side by side at the
+/// trailing end; in a sheet, [cancel] at the leading edge and [primary] at
+/// the trailing one. A [secondary] answer sits just before [primary].
 class DialogActions extends StatelessWidget {
   const DialogActions({
     super.key,
@@ -88,28 +86,11 @@ class DialogActions extends StatelessWidget {
       );
     }
 
-    final isDesktop = switch (context.maybeFluffyTheme?.platform ??
-        defaultTargetPlatform) {
-      TargetPlatform.macOS ||
-      TargetPlatform.windows ||
-      TargetPlatform.linux => true,
-      _ => false,
-    };
-    if (isDesktop) {
-      return Wrap(
-        alignment: WrapAlignment.end,
-        spacing: Spacing.d8,
-        runSpacing: Spacing.d8,
-        children: [?cancel, ?secondary, primary],
-      );
-    }
-
-    return Row(
-      children: [
-        if (cancel != null) ...[Expanded(child: cancel), Spacing.h8],
-        if (secondary != null) ...[Expanded(child: secondary), Spacing.h8],
-        Expanded(child: primary),
-      ],
+    return Wrap(
+      alignment: WrapAlignment.end,
+      spacing: Spacing.d8,
+      runSpacing: Spacing.d8,
+      children: [?cancel, ?secondary, primary],
     );
   }
 }
