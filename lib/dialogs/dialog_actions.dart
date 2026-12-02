@@ -25,11 +25,11 @@ class DialogActions extends StatelessWidget {
 
   /// A dialog's button labelled [label]: filled when [isPrimary], in red
   /// when it also [isDestructive] (it deletes or discards), else a ghost
-  /// one.
+  /// one. Disabled while [onPressed] is null.
   static Widget button({
     Key? key,
     required String label,
-    required VoidCallback onPressed,
+    required VoidCallback? onPressed,
     bool isPrimary = false,
     bool isDestructive = false,
   }) => Button(

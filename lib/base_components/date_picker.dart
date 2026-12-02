@@ -211,13 +211,6 @@ class _DatePickerDialogContentState extends State<_DatePickerDialogContent> {
         : theme.colors.neutral7;
     final scaffoldBg = isDark ? theme.colors.neutral7 : theme.colors.neutral1;
     final borderColor = isDark ? theme.colors.neutral5 : theme.colors.neutral3;
-    final isDesktop = switch (context.fluffyTargetPlatform) {
-      TargetPlatform.macOS ||
-      TargetPlatform.windows ||
-      TargetPlatform.linux => true,
-      _ => false,
-    };
-
     return Center(
       child: Padding(
         padding: EdgeInsets.all(Spacing.d64),
@@ -310,61 +303,16 @@ class _DatePickerDialogContentState extends State<_DatePickerDialogContent> {
                   ),
                 ),
                 SizedBox(height: Spacing.d16),
-                Row(
-                  mainAxisAlignment: switch (isDesktop) {
-                    true => MainAxisAlignment.end,
-                    false => MainAxisAlignment.center,
-                  },
-                  children: switch (isDesktop) {
-                    true => [
-                      Button(
-                        variant: ButtonVariant.ghost,
-                        tooltip: widget.cancelText,
-                        label: widget.cancelText,
-                        mainAxisSize: MainAxisSize.min,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: Spacing.d16,
-                          vertical: Spacing.d8,
-                        ),
-                        onPressed: () => Navigator.of(context).pop(),
-                      ),
-                      Spacing.h8,
-                      Button(
-                        variant: ButtonVariant.primary,
-                        tooltip: widget.applyText,
-                        label: widget.applyText,
-                        mainAxisSize: MainAxisSize.min,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: Spacing.d16,
-                          vertical: Spacing.d8,
-                        ),
-                        onPressed: () =>
-                            Navigator.of(context).pop(_selectedDay),
-                      ),
-                    ],
-                    false => [
-                      Expanded(
-                        child: Button(
-                          variant: ButtonVariant.ghost,
-                          tooltip: widget.cancelText,
-                          label: widget.cancelText,
-                          titleExpand: ButtonTitleExpand.shrink,
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
-                      ),
-                      Spacing.h8,
-                      Expanded(
-                        child: Button(
-                          variant: ButtonVariant.primary,
-                          tooltip: widget.applyText,
-                          label: widget.applyText,
-                          titleExpand: ButtonTitleExpand.shrink,
-                          onPressed: () =>
-                              Navigator.of(context).pop(_selectedDay),
-                        ),
-                      ),
-                    ],
-                  },
+                DialogActions(
+                  cancel: DialogActions.button(
+                    label: widget.cancelText,
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                  primary: DialogActions.button(
+                    label: widget.applyText,
+                    isPrimary: true,
+                    onPressed: () => Navigator.of(context).pop(_selectedDay),
+                  ),
                 ),
               ],
             ),
@@ -602,13 +550,6 @@ class _DateRangePickerDialogContentState
         : theme.colors.neutral7;
     final scaffoldBg = isDark ? theme.colors.neutral7 : theme.colors.neutral1;
     final borderColor = isDark ? theme.colors.neutral5 : theme.colors.neutral3;
-    final isDesktop = switch (context.fluffyTargetPlatform) {
-      TargetPlatform.macOS ||
-      TargetPlatform.windows ||
-      TargetPlatform.linux => true,
-      _ => false,
-    };
-
     return Center(
       child: Padding(
         padding: EdgeInsets.all(Spacing.d64),
@@ -721,71 +662,22 @@ class _DateRangePickerDialogContentState
                   ),
                 ),
                 SizedBox(height: Spacing.d16),
-                Row(
-                  mainAxisAlignment: switch (isDesktop) {
-                    true => MainAxisAlignment.end,
-                    false => MainAxisAlignment.center,
-                  },
-                  children: switch (isDesktop) {
-                    true => [
-                      Button(
-                        variant: ButtonVariant.ghost,
-                        tooltip: widget.cancelText,
-                        label: widget.cancelText,
-                        mainAxisSize: MainAxisSize.min,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: Spacing.d16,
-                          vertical: Spacing.d8,
+                DialogActions(
+                  cancel: DialogActions.button(
+                    label: widget.cancelText,
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                  primary: DialogActions.button(
+                    label: widget.applyText,
+                    isPrimary: true,
+                    onPressed: switch ((_rangeStart, _rangeEnd)) {
+                      (final start?, final end?) =>
+                        () => Navigator.of(context).pop(
+                          DateTimeRange(start: start, end: end),
                         ),
-                        onPressed: () => Navigator.of(context).pop(),
-                      ),
-                      Spacing.h8,
-                      Button(
-                        variant: ButtonVariant.primary,
-                        tooltip: widget.applyText,
-                        label: widget.applyText,
-                        mainAxisSize: MainAxisSize.min,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: Spacing.d16,
-                          vertical: Spacing.d8,
-                        ),
-                        onPressed: switch ((_rangeStart, _rangeEnd)) {
-                          (final start?, final end?) =>
-                            () => Navigator.of(context).pop(
-                              DateTimeRange(start: start, end: end),
-                            ),
-                          _ => null,
-                        },
-                      ),
-                    ],
-                    false => [
-                      Expanded(
-                        child: Button(
-                          variant: ButtonVariant.ghost,
-                          tooltip: widget.cancelText,
-                          label: widget.cancelText,
-                          titleExpand: ButtonTitleExpand.shrink,
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
-                      ),
-                      Spacing.h8,
-                      Expanded(
-                        child: Button(
-                          variant: ButtonVariant.primary,
-                          tooltip: widget.applyText,
-                          label: widget.applyText,
-                          titleExpand: ButtonTitleExpand.shrink,
-                          onPressed: switch ((_rangeStart, _rangeEnd)) {
-                            (final start?, final end?) =>
-                              () => Navigator.of(context).pop(
-                                DateTimeRange(start: start, end: end),
-                              ),
-                            _ => null,
-                          },
-                        ),
-                      ),
-                    ],
-                  },
+                      _ => null,
+                    },
+                  ),
                 ),
               ],
             ),
