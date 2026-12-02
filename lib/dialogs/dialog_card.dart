@@ -67,13 +67,12 @@ class DialogCard extends StatelessWidget {
   Widget build(BuildContext context) {
     if (DialogPresentationScope.of(context).isSheet) {
       return Padding(
-        padding: EdgeInsets.fromLTRB(
-          Spacing.d20,
-          Spacing.d4,
-          Spacing.d20,
-          Spacing.d20,
+        padding: EdgeInsets.fromLTRB(Spacing.d20, Spacing.d4, Spacing.d20, 0),
+        child: _buildBody(
+          context,
+          actionsGap: Spacing.v24,
+          bottomInset: Spacing.d20,
         ),
-        child: _buildBody(context, actionsGap: Spacing.v24),
       );
     }
 
@@ -95,6 +94,10 @@ class DialogCard extends StatelessWidget {
       false => theme.colors.neutral3,
     };
     final screenSize = MediaQuery.sizeOf(context);
+    final inset = switch (isDesktop) {
+      true => Spacing.d20,
+      false => Spacing.d24,
+    };
 
     return Center(
       child: Padding(
@@ -109,10 +112,7 @@ class DialogCard extends StatelessWidget {
           },
         ),
         child: RoundCard(
-          padding: EdgeInsets.all(switch (isDesktop) {
-            true => Spacing.d20,
-            false => Spacing.d24,
-          }),
+          padding: EdgeInsets.fromLTRB(inset, inset, inset, 0),
           color: scaffoldBg,
           borderColor: borderColor,
           child: ConstrainedBox(
@@ -128,10 +128,12 @@ class DialogCard extends StatelessWidget {
                   false => Spacing.d360,
                 },
               },
-              maxHeight: switch (maxHeight) {
-                final h? => h,
-                null => screenSize.height * 0.85,
-              },
+              maxHeight:
+                  switch (maxHeight) {
+                    final h? => h,
+                    null => screenSize.height * 0.85,
+                  } +
+                  inset,
             ),
             child: _buildBody(
               context,
@@ -139,6 +141,7 @@ class DialogCard extends StatelessWidget {
                 true => Spacing.v16,
                 false => Spacing.v24,
               },
+              bottomInset: inset,
             ),
           ),
         ),
@@ -146,8 +149,17 @@ class DialogCard extends StatelessWidget {
     );
   }
 
-  /// The title, content and actions, [actionsGap] above the actions.
-  Widget _buildBody(BuildContext context, {required Widget actionsGap}) {
+  /// The title, content and actions, [actionsGap] above the actions and
+  /// [bottomInset] below everything.
+  ///
+  /// The actions, with the room above and below them, sit in a
+  /// [TouchScope]: a finger's buttons keep a pointer's height, and take the
+  /// taps around them.
+  Widget _buildBody(
+    BuildContext context, {
+    required Widget actionsGap,
+    required double bottomInset,
+  }) {
     final theme = context.fluffyTheme;
     final isDark = context.isDark;
 
@@ -187,10 +199,20 @@ class DialogCard extends StatelessWidget {
             ),
           ),
         ],
-        if (actions case final buttons? when buttons.isNotEmpty) ...[
-          actionsGap,
-          ...buttons,
-        ],
+        switch (actions) {
+          final buttons? when buttons.isNotEmpty => TouchScope(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                actionsGap,
+                ...buttons,
+                SizedBox(height: bottomInset),
+              ],
+            ),
+          ),
+          _ => SizedBox(height: bottomInset),
+        },
       ],
     );
   }
