@@ -1,6 +1,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:sofluffy_ui/base_components/touch_region.dart';
 import 'package:sofluffy_ui/base_components/touch_scope.dart';
+import 'package:sofluffy_ui/base_components/touch_scope_priority.dart';
 import 'package:sofluffy_ui/base_components/touch_target.dart';
 
 /// What [TouchScope] lays out: its child, hit-tested so a tap in a
@@ -9,9 +10,13 @@ import 'package:sofluffy_ui/base_components/touch_target.dart';
 /// Rects come from the render tree at each hit test, so transforms and
 /// scrolling are always current, and nothing runs while painting.
 class RenderTouchScope extends RenderProxyBox {
-  RenderTouchScope({required TouchScopeTargets targets, RenderBox? child})
-    : _targets = targets,
-      super(child);
+  RenderTouchScope({
+    required TouchScopeTargets targets,
+    TouchScopePriorityScopes? priority,
+    RenderBox? child,
+  }) : _targets = targets,
+       _priority = priority,
+       super(child);
 
   /// How far a box may miss holding a target and still count as holding
   /// it, for rounding in transforms.
@@ -24,6 +29,43 @@ class RenderTouchScope extends RenderProxyBox {
       return;
     }
     _targets = value;
+  }
+
+  TouchScopePriorityScopes? _priority;
+  TouchScopePriorityScopes? get priority => _priority;
+  set priority(TouchScopePriorityScopes? value) {
+    if (identical(_priority, value)) {
+      return;
+    }
+
+    if (attached) {
+      _priority?.unregister(this);
+      value?.register(this);
+    }
+    _priority = value;
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _priority?.register(this);
+  }
+
+  @override
+  void detach() {
+    _priority?.unregister(this);
+    super.detach();
+  }
+
+  /// Where a tap at [position], in this scope's coordinates, goes when it
+  /// lands in a target's margin: on that target, or null when no target
+  /// takes it.
+  Offset? claimAt(Offset position) {
+    if (!size.contains(position)) {
+      return null;
+    }
+
+    return _marginClaimAt(position);
   }
 
   @override

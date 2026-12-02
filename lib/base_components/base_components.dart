@@ -40,4 +40,5 @@ export 'tappable.dart';
 export 'tooltip.dart';
 export 'touch_region.dart';
 export 'touch_scope.dart';
+export 'touch_scope_priority.dart';
 export 'touch_target.dart';

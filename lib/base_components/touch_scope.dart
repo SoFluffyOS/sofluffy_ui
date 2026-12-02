@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:sofluffy_ui/base_components/render_touch_scope.dart';
+import 'package:sofluffy_ui/base_components/touch_scope_priority.dart';
 import 'package:sofluffy_ui/base_components/touch_target.dart';
 import 'package:sofluffy_ui/themes/fluffy_density.dart';
 
@@ -68,14 +69,18 @@ class _TouchScopeBox extends SingleChildRenderObjectWidget {
   final TouchScopeTargets targets;
 
   @override
-  RenderTouchScope createRenderObject(BuildContext context) =>
-      RenderTouchScope(targets: targets);
+  RenderTouchScope createRenderObject(BuildContext context) => RenderTouchScope(
+    targets: targets,
+    priority: TouchScopePriority.maybeOf(context),
+  );
 
   @override
   void updateRenderObject(
     BuildContext context,
     RenderTouchScope renderObject,
   ) {
-    renderObject.targets = targets;
+    renderObject
+      ..targets = targets
+      ..priority = TouchScopePriority.maybeOf(context);
   }
 }
