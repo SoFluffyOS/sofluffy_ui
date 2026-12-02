@@ -130,6 +130,12 @@ class _TappableState extends State<Tappable> {
   bool get _isInteractive =>
       (widget.onTap ?? widget.onLongPress ?? widget.onDoubleTap) != null;
 
+  /// Whether a finger can press this: when [_isInteractive], or when it
+  /// answers only a tap's down or up, as a button that opens a menu where
+  /// it's pressed.
+  bool get _takesTaps =>
+      _isInteractive || widget.onTapUp != null || widget.onTapDown != null;
+
   bool get _shouldShowBackground =>
       _state.isHovered ||
       _state == TappableState.focus ||
@@ -427,7 +433,7 @@ class _TappableState extends State<Tappable> {
   /// [child] with the area a finger can tap grown to the density's
   /// smallest target, inside the semantics so a screen reader's focus
   /// covers it too. Something nobody can press keeps its size.
-  Widget _touchTarget(Widget child) => switch (_isInteractive) {
+  Widget _touchTarget(Widget child) => switch (_takesTaps) {
     true => TouchTarget(child: child),
     false => child,
   };

@@ -59,6 +59,31 @@ void main() {
     expect(tester.getSize(find.byKey(const Key('target'))), const Size(16, 16));
   });
 
+  testWidgets('a target that answers only the tap going up or down is '
+      'grown', (tester) async {
+    for (final target in [
+      Tappable(
+        key: const Key('target'),
+        onTapUp: (_) {},
+        child: const SizedBox.square(dimension: 16),
+      ),
+      Tappable(
+        key: const Key('target'),
+        onTapDown: (_) {},
+        child: const SizedBox.square(dimension: 16),
+      ),
+    ]) {
+      await tester.pumpWidget(
+        app(target, density: FluffyDensity.compactTouch),
+      );
+
+      expect(
+        tester.getSize(find.byKey(const Key('target'))),
+        Size.square(Spacing.d48),
+      );
+    }
+  });
+
   testWidgets('a parent that sizes its child tightly keeps its size', (
     tester,
   ) async {
