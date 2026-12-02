@@ -145,7 +145,9 @@ class RenderTouchScope extends RenderProxyBox {
 
       final isTarget = _targets.contains(box);
       final isControl =
-          isTarget || box is RenderPointerListener || box is RenderParagraph;
+          isTarget ||
+          box is RenderPointerListener ||
+          (box is RenderParagraph && _isOnWords(box, entry));
       final holdsTarget = _holds(boxRect, targetRect);
       if (!holdsTarget && isControl) {
         return true;
@@ -159,6 +161,22 @@ class RenderTouchScope extends RenderProxyBox {
       }
     }
     return false;
+  }
+
+  /// Whether [entry] is on [paragraph]'s words, not the room its box
+  /// leaves after them, as an expanded title's beside its row's buttons.
+  bool _isOnWords(RenderParagraph paragraph, HitTestEntry entry) {
+    if (entry is! BoxHitTestEntry) {
+      return false;
+    }
+
+    final length = paragraph.text.toPlainText().length;
+    final words = paragraph.getBoxesForSelection(
+      TextSelection(baseOffset: 0, extentOffset: length),
+    );
+    return words.any(
+      (word) => word.toRect().inflate(_tolerance).contains(entry.localPosition),
+    );
   }
 
   Rect? _rectInScope(RenderBox box, Matrix4? fromScope) {

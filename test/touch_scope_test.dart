@@ -205,7 +205,12 @@ void main() {
               key: Key('text'),
               width: 60,
               height: 16,
-              child: Text('/usr/bin/dart'),
+              child: Text(
+                '/usr/local/bin/dart',
+                maxLines: 1,
+                softWrap: false,
+                style: TextStyle(fontSize: 10),
+              ),
             ),
             icon('a', taps),
           ]),
