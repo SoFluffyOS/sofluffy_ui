@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
@@ -71,4 +72,71 @@ void main() {
 
     expect(outline, cream.neutral5);
   });
+
+  ShapeDecoration decorationOf(WidgetTester tester) {
+    final container = tester.widget<AnimatedContainer>(
+      find.descendant(
+        of: find.byType(Button),
+        matching: find.byType(AnimatedContainer),
+      ),
+    );
+    final decoration = container.decoration;
+    if (decoration is! ShapeDecoration) {
+      fail('The button draws no shape');
+    }
+    return decoration;
+  }
+
+  Future<void> pumpGhost(
+    WidgetTester tester, {
+    required Brightness brightness,
+    VoidCallback? onPressed,
+  }) => tester.pumpWidget(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      builder: (_, _) => FluffyTheme(
+        data: FluffyThemeData(
+          colors: cream,
+          typography: TypographyData.fallback(),
+          brightness: brightness,
+        ),
+        child: Center(
+          child: Button(
+            variant: ButtonVariant.ghost,
+            label: 'Send',
+            onPressed: onPressed,
+          ),
+        ),
+      ),
+    ),
+  );
+
+  for (final brightness in Brightness.values) {
+    testWidgets('a ${brightness.name} ghost button is clear at rest and '
+        'disabled, filled under the pointer', (tester) async {
+      await pumpGhost(tester, brightness: brightness);
+      expect(decorationOf(tester).color?.a, 0, reason: 'disabled');
+
+      await pumpGhost(tester, brightness: brightness, onPressed: () {});
+      expect(decorationOf(tester).color?.a, 0, reason: 'at rest');
+      final shape = decorationOf(tester).shape;
+      if (shape is! RoundedSuperellipseBorder) {
+        fail('The button is not rounded');
+      }
+      expect(shape.side.color.a, greaterThan(0), reason: 'its outline');
+
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTraditional;
+      addTearDown(
+        () => FocusManager.instance.highlightStrategy =
+            FocusHighlightStrategy.automatic,
+      );
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(tester.getCenter(find.byType(Button)));
+      await tester.pumpAndSettle();
+      expect(decorationOf(tester).color?.a, 1, reason: 'hovered');
+    });
+  }
 }

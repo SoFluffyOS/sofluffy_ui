@@ -172,22 +172,25 @@ enum ButtonVariant {
         }
         return baseColor;
 
-      /// ButtonVariant.ghost.
+      /// ButtonVariant.ghost: clear at rest and disabled, so it takes the
+      /// colour of whatever it sits on; filled while hovered or pressed.
+      /// Clear is the hover fill at no opacity, so the fill fades in
+      /// without passing through black.
       case ButtonVariant.ghost:
+        final hoverColor = switch (fillColor) {
+          final fillColor? =>
+            Color.lerp(
+                  isDark ? theme.colors.neutral7 : theme.colors.neutral1,
+                  fillColor,
+                  0.25,
+                ) ??
+                fillColor,
+          null => isDark ? theme.colors.neutral5 : theme.colors.neutral3,
+        };
         if (state == ButtonState.hover || state == ButtonState.pressing) {
-          final baseColor = isDark
-              ? theme.colors.neutral5
-              : theme.colors.neutral3;
-          if (fillColor != null) {
-            return Color.lerp(
-              isDark ? theme.colors.neutral7 : theme.colors.neutral1,
-              fillColor,
-              0.25,
-            );
-          }
-          return baseColor;
+          return hoverColor;
         }
-        return isDark ? theme.colors.neutral7 : theme.colors.neutral1;
+        return hoverColor.withValues(alpha: 0);
 
       /// ButtonVariant.secondary.
       case ButtonVariant.secondary:
