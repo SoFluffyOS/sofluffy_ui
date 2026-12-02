@@ -117,7 +117,10 @@ class RenderTouchScope extends RenderProxyBox {
 
   /// Whether the tap [onPosition] hit belongs to something other than
   /// [margin]'s target: a control that doesn't hold the target, such as
-  /// the next tab, or the content of one that does, such as a tab's label.
+  /// the next tab, text outside it, such as a setting's title beside its
+  /// reset, or the content of a control that holds it, such as a tab's
+  /// label. Text is never a neighbour's margin: a finger on words means
+  /// those words.
   bool _isTakenElsewhere(BoxHitTestResult onPosition, _Margin margin) {
     final target = margin.target;
     final targetRect = MatrixUtils.transformRect(
@@ -141,7 +144,8 @@ class RenderTouchScope extends RenderProxyBox {
       }
 
       final isTarget = _targets.contains(box);
-      final isControl = isTarget || box is RenderPointerListener;
+      final isControl =
+          isTarget || box is RenderPointerListener || box is RenderParagraph;
       final holdsTarget = _holds(boxRect, targetRect);
       if (!holdsTarget && isControl) {
         return true;

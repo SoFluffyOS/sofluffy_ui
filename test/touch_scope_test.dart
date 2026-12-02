@@ -195,8 +195,8 @@ void main() {
       expect(taps, ['tab', 'close', 'close']);
     });
 
-    testWidgets('plain text beside an icon is no control: its margin takes '
-        'the tap', (tester) async {
+    testWidgets('text beside an icon keeps its tap: a finger on words means '
+        'them, never the next control', (tester) async {
       final taps = <String>[];
       await tester.pumpWidget(
         app(
@@ -214,7 +214,10 @@ void main() {
 
       final text = rectOf(tester, 'text');
       await tester.tapAt(text.centerRight - const Offset(4, 0));
+      expect(taps, isEmpty);
 
+      final drawnIcon = rectOf(tester, 'a');
+      await tester.tapAt(drawnIcon.centerRight + const Offset(6, 0));
       expect(taps, ['a']);
     });
 
