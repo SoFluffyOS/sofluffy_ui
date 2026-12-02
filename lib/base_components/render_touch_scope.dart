@@ -1,4 +1,5 @@
 import 'package:flutter/rendering.dart';
+import 'package:sofluffy_ui/base_components/touch_region.dart';
 import 'package:sofluffy_ui/base_components/touch_scope.dart';
 import 'package:sofluffy_ui/base_components/touch_target.dart';
 
@@ -116,8 +117,8 @@ class RenderTouchScope extends RenderProxyBox {
   }
 
   /// Whether the tap [onPosition] hit belongs to something other than
-  /// [margin]'s target: a control that doesn't hold the target, such as
-  /// the next tab, text outside it, such as a setting's title beside its
+  /// [margin]'s target: a control or a [TouchRegion] that doesn't hold
+  /// the target, such as the next tab or chip, text outside it, such as a setting's title beside its
   /// reset, or the content of a control that holds it, such as a tab's
   /// label. Text is never a neighbour's margin: a finger on words means
   /// those words.
@@ -147,6 +148,7 @@ class RenderTouchScope extends RenderProxyBox {
       final isControl =
           isTarget ||
           box is RenderPointerListener ||
+          box is RenderTouchRegion ||
           (box is RenderParagraph && _isOnWords(box, entry));
       final holdsTarget = _holds(boxRect, targetRect);
       if (!holdsTarget && isControl) {

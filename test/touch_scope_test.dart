@@ -195,6 +195,39 @@ void main() {
       expect(taps, ['tab', 'close', 'close']);
     });
 
+    testWidgets("a region keeps its taps from a neighbour's target, and "
+        'gives the ones around its own', (tester) async {
+      final taps = <String>[];
+      Widget chip(String name) => TouchRegion(
+        child: ColoredBox(
+          key: Key('$name chip'),
+          color: const Color(0xFF888888),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(6, 2, 2, 2),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(width: 40, height: 16),
+                icon(name, taps),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(app(bar([chip('a'), Spacing.h6, chip('b')])));
+
+      final chipB = rectOf(tester, 'b chip');
+      final drawnA = rectOf(tester, 'a');
+      expect(chipB.left - drawnA.right, lessThan(Spacing.d16));
+
+      await tester.tapAt(Offset(chipB.left + 2, drawnA.center.dy));
+      expect(taps, isEmpty, reason: "b's edge isn't a's remove button");
+
+      await tester.tapAt(drawnA.centerLeft - const Offset(4, 0));
+      await tester.tapAt(drawnA.bottomCenter + const Offset(0, 8));
+      expect(taps, ['a', 'a']);
+    });
+
     testWidgets('text beside an icon keeps its tap: a finger on words means '
         'them, never the next control', (tester) async {
       final taps = <String>[];
