@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
@@ -8,6 +9,12 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 /// Shows [message] by [child] while a mouse rests on it, and names
 /// [child] with it for screen readers. A press hides it, and so does
 /// Escape, which it keeps from also reaching the focused widget.
+///
+/// Under a touch [FluffyDensity], a finger held still on [child] shows it
+/// too, above [child], until [FluffyDurations.tooltipLinger] after the
+/// finger lifts or the next touch anywhere. It waits a little longer than
+/// a long press, so a long press that means something else, such as a
+/// context menu or a selection, wins and the tooltip stays hidden.
 class FluffyTooltip extends StatefulWidget {
   const FluffyTooltip({
     super.key,
@@ -40,6 +47,30 @@ class _FluffyTooltipState extends State<FluffyTooltip> {
   /// shown below starts under the cursor rather than beneath it.
   Offset? _pointer;
 
+  /// Waits [_heldDelay] for a finger held still on [FluffyTooltip.child].
+  /// Long presses that mean something accept at [kLongPressTimeout], or
+  /// cancel the touch then, as context menus opened by a long press do,
+  /// so they all decide before this one and it loses to each of them.
+  late final _heldPress = LongPressGestureRecognizer(
+    debugOwner: this,
+    duration: _heldDelay,
+    supportedDevices: _fingers,
+  )..onLongPressStart = _showHeld;
+
+  static final _heldDelay = kLongPressTimeout + kPressTimeout;
+
+  static const _fingers = {
+    PointerDeviceKind.touch,
+    PointerDeviceKind.stylus,
+    PointerDeviceKind.invertedStylus,
+  };
+
+  /// The finger holding the tooltip open, null when a mouse opened it or
+  /// nothing shows.
+  int? _heldPointer;
+  int? _pressedPointer;
+  Timer? _lingerTimer;
+
   void _show(PointerEnterEvent event) {
     _pointer = event.position;
     if (widget.message.isEmpty) return;
@@ -47,9 +78,44 @@ class _FluffyTooltipState extends State<FluffyTooltip> {
     _showTimer = Timer(widget.waitDuration, _showTooltip);
   }
 
+  void _press(PointerDownEvent event, {required bool isTouch}) {
+    _hide();
+    if (isTouch) {
+      _pressedPointer = event.pointer;
+      _heldPress.addPointer(event);
+    }
+  }
+
+  void _showHeld(LongPressStartDetails _) {
+    _pointer = null;
+    _showTooltip();
+    if (_entry == null) {
+      return;
+    }
+
+    _heldPointer = _pressedPointer;
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_routeWhileHeld);
+  }
+
+  void _routeWhileHeld(PointerEvent event) {
+    final isHeldFinger = event.pointer == _heldPointer;
+    switch (event) {
+      case PointerDownEvent():
+        _hide();
+      case PointerUpEvent() || PointerCancelEvent() when isHeldFinger:
+        _lingerTimer = Timer(FluffyDurations.tooltipLinger, _hide);
+    }
+  }
+
   void _hide() {
     _showTimer?.cancel();
     _showTimer = null;
+    _lingerTimer?.cancel();
+    _lingerTimer = null;
+    if (_heldPointer != null) {
+      _heldPointer = null;
+      GestureBinding.instance.pointerRouter.removeGlobalRoute(_routeWhileHeld);
+    }
     final entry = _entry;
     if (entry == null) return;
     _entry = null;
@@ -111,7 +177,10 @@ class _FluffyTooltipState extends State<FluffyTooltip> {
               delegate: _TooltipLayoutDelegate(
                 targetRect: currentRect,
                 margin: Spacing.d8,
-                preferBelow: widget.preferBelow,
+                preferBelow: switch (_heldPointer) {
+                  null => widget.preferBelow,
+                  _ => false,
+                },
                 pointer: _pointer,
               ),
               child: DecoratedBox(
@@ -225,6 +294,7 @@ class _FluffyTooltipState extends State<FluffyTooltip> {
   @override
   void dispose() {
     _hide();
+    _heldPress.dispose();
     super.dispose();
   }
 
@@ -232,10 +302,12 @@ class _FluffyTooltipState extends State<FluffyTooltip> {
   Widget build(BuildContext context) {
     if (widget.message.isEmpty) return widget.child;
 
+    final isTouch = context.fluffyDensity.isTouch;
+
     return Semantics(
       tooltip: widget.message,
       child: Listener(
-        onPointerDown: (_) => _hide(),
+        onPointerDown: (event) => _press(event, isTouch: isTouch),
         child: MouseRegion(
           onEnter: _show,
           onHover: (event) => _pointer = event.position,

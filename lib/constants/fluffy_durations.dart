@@ -15,4 +15,7 @@ class FluffyDurations {
   static const Duration toggle = Duration(milliseconds: 200);
   static const Duration debounce = Duration(milliseconds: 500);
   static const Duration tooltip = Duration(milliseconds: 300);
+
+  /// How long a tooltip a finger opened stays after the finger lifts.
+  static const Duration tooltipLinger = Duration(milliseconds: 1500);
 }
