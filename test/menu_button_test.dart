@@ -234,4 +234,54 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(OverlayPortal), findsNothing);
   });
+
+  for (final (where, alignment) in [
+    ('top', Alignment.topCenter),
+    ('bottom', Alignment.bottomCenter),
+  ]) {
+    testWidgets('a button at the $where opens its menu where it fits', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        FluffyTheme(
+          data: FluffyThemeData.fallback(),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Overlay(
+              initialEntries: [
+                OverlayEntry(
+                  builder: (_) => Align(
+                    alignment: alignment,
+                    child: MenuButton(
+                      icon: const IconData(0x2026),
+                      tooltip: 'More',
+                      label: 'Lock',
+                      entries: [
+                        for (final label in ['Now', 'Soon', 'Never'])
+                          MenuEntry(label: label, onSelected: () {}),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byType(MenuButton));
+      await tester.pumpAndSettle();
+
+      final screen = tester.getRect(find.byType(Overlay));
+      final button = tester.getRect(find.byType(MenuButton));
+      final never = tester.getRect(find.text('Never'));
+      expect(screen.contains(never.bottomCenter), isTrue);
+      switch (where) {
+        case 'top':
+          expect(never.top, greaterThan(button.bottom));
+        case _:
+          expect(never.bottom, lessThan(button.top));
+      }
+    });
+  }
 }

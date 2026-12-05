@@ -41,22 +41,30 @@ class _MenuButtonState extends State<MenuButton> {
       link: _anchor,
       child: OverlayPortal(
         controller: _menu,
-        overlayChildBuilder: (_) => MenuOverlay(
-          entries: widget.entries,
-          onClose: _menu.hide,
-          placement: (menu) => Positioned(
-            left: 0,
-            top: 0,
-            child: CompositedTransformFollower(
-              link: _anchor,
-              showWhenUnlinked: false,
-              targetAnchor: _side.$1,
-              followerAnchor: _side.$2,
-              offset: Offset(0, Spacing.d4),
-              child: menu,
+        overlayChildBuilder: (overlay) {
+          final opensUp = _isLow(overlay);
+          final (target, follower) = _side(opensUp);
+
+          return MenuOverlay(
+            entries: widget.entries,
+            onClose: _menu.hide,
+            placement: (menu) => Positioned(
+              left: 0,
+              top: 0,
+              child: CompositedTransformFollower(
+                link: _anchor,
+                showWhenUnlinked: false,
+                targetAnchor: target,
+                followerAnchor: follower,
+                offset: Offset(0, switch (opensUp) {
+                  true => -Spacing.d4,
+                  false => Spacing.d4,
+                }),
+                child: menu,
+              ),
             ),
-          ),
-        ),
+          );
+        },
         child: _button(context),
       ),
     );
@@ -65,11 +73,32 @@ class _MenuButtonState extends State<MenuButton> {
   /// An icon sits at the end of a toolbar, so its menu grows back from the
   /// icon's right edge. A labelled button sits among others, so its menu
   /// starts at the button's left edge.
-  (Alignment, Alignment) get _side =>
-      switch ((widget.label, widget.opensRight)) {
-        (null, false) => (Alignment.bottomRight, Alignment.topRight),
-        _ => (Alignment.bottomLeft, Alignment.topLeft),
+  /// A button in the lower half of the screen opens its menu upwards
+  /// instead, or the last entries would fall off the bottom.
+  (Alignment, Alignment) _side(bool opensUp) =>
+      switch ((widget.label, widget.opensRight, opensUp)) {
+        (null, false, false) => (Alignment.bottomRight, Alignment.topRight),
+        (null, false, true) => (Alignment.topRight, Alignment.bottomRight),
+        (_, _, false) => (Alignment.bottomLeft, Alignment.topLeft),
+        (_, _, true) => (Alignment.topLeft, Alignment.bottomLeft),
       };
+
+  bool _isLow(BuildContext overlay) {
+    final button = context.findRenderObject();
+    final screen = Overlay.of(overlay).context.findRenderObject();
+    if (button is! RenderBox ||
+        screen is! RenderBox ||
+        !button.hasSize ||
+        !screen.hasSize) {
+      return false;
+    }
+
+    final middle = button.localToGlobal(
+      button.size.center(Offset.zero),
+      ancestor: screen,
+    );
+    return middle.dy > screen.size.height / 2;
+  }
 
   Widget _button(BuildContext context) {
     final label = widget.label;
