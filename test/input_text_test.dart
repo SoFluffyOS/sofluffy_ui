@@ -4,6 +4,39 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 void main() {
+  testWidgets('a screen reader names the field by its label, once', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      FluffyTheme(
+        data: FluffyThemeData.fallback(),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: SizedBox(
+              width: Spacing.d280,
+              child: const InputText(label: 'PIN', obscureText: true),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      tester.getSemantics(find.byType(EditableText)),
+      matchesSemantics(
+        label: 'PIN',
+        isTextField: true,
+        isObscured: true,
+        hasTapAction: true,
+        isFocusable: true,
+      ),
+    );
+    expect(find.bySemanticsLabel('PIN'), findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets('aligns multiline hint with the first input line', (
     tester,
   ) async {

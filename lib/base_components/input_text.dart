@@ -220,9 +220,7 @@ class _InputTextState extends State<InputText>
     final baseTextStyle =
         widget.textStyle ??
         (isCompact ? theme.typography.caption1 : theme.typography.base2);
-    final textStyle = baseTextStyle.copyWith(
-      color: getTextColor(context),
-    );
+    final textStyle = baseTextStyle.copyWith(color: getTextColor(context));
     final placeholderStyle = baseTextStyle.copyWith(
       color: placeholderColor(context),
     );
@@ -256,30 +254,34 @@ class _InputTextState extends State<InputText>
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
+          // The field itself carries the label for screen readers, so
+          // they name the field rather than read a loose line above it.
           if (widget.label case String label)
-            Padding(
-              padding: EdgeInsets.only(bottom: Spacing.d4),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: baseTextStyle.copyWith(
-                        color: _getLabelColor(context),
+            ExcludeSemantics(
+              child: Padding(
+                padding: EdgeInsets.only(bottom: Spacing.d4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        label,
+                        style: baseTextStyle.copyWith(
+                          color: _getLabelColor(context),
+                        ),
                       ),
                     ),
-                  ),
-                  if (widget.enableCounter) ...[
-                    Spacing.h4,
-                    Text(
-                      '${_controller.text.length}'
-                      '${widget.maxLength != null ? '/${widget.maxLength}' : ''}',
-                      style: theme.typography.caption2.copyWith(
-                        color: theme.colors.neutral4,
+                    if (widget.enableCounter) ...[
+                      Spacing.h4,
+                      Text(
+                        '${_controller.text.length}'
+                        '${widget.maxLength != null ? '/${widget.maxLength}' : ''}',
+                        style: theme.typography.caption2.copyWith(
+                          color: theme.colors.neutral4,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           Flexible(
@@ -363,60 +365,64 @@ class _InputTextState extends State<InputText>
                                 ),
                               _selectionGestureBuilder.buildGestureDetector(
                                 behavior: HitTestBehavior.translucent,
-                                child: EditableText(
-                                  key: _editableTextKey,
-                                  controller: _controller,
-                                  focusNode: _focusNode,
-                                  style: textStyle,
-                                  cursorColor: theme.colors.primary,
-                                  selectionColor: theme.colors.primary
-                                      .withValues(
-                                        alpha: 0.3,
-                                      ),
-                                  backgroundCursorColor: isDark
-                                      ? theme.colors.neutral5
-                                      : theme.colors.neutral3,
-                                  keyboardAppearance: theme.brightness,
-                                  cursorHeight: widget.cursorHeight,
-                                  cursorWidth: widget.cursorWidth,
-                                  obscureText: widget.obscureText,
-                                  autocorrect:
-                                      !widget.isPasswordField &&
-                                      widget.kind.autocorrects,
-                                  enableIMEPersonalizedLearning:
-                                      switch (widget.isPasswordField) {
-                                        true => false,
-                                        false => true,
-                                      },
-                                  enableSuggestions:
-                                      !widget.isPasswordField &&
-                                      widget.kind.suggests,
-                                  smartQuotesType: widget.kind.smartQuotesType,
-                                  smartDashesType: widget.kind.smartDashesType,
-                                  enableInteractiveSelection: selectionEnabled,
-                                  autofillHints: widget.isPasswordField
-                                      ? [AutofillHints.password]
-                                      : widget.autoFillHints,
-                                  keyboardType: widget.isPasswordField
-                                      ? TextInputType.visiblePassword
-                                      : widget.keyboardType,
-                                  inputFormatters: [
-                                    if (widget.maxLength != null)
-                                      LengthLimitingTextInputFormatter(
-                                        widget.maxLength,
-                                      ),
-                                  ],
-                                  maxLines: widget.maxLines,
-                                  minLines: widget.minLines,
-                                  readOnly: widget.readOnly,
-                                  rendererIgnoresPointer: true,
-                                  contextMenuBuilder: _buildContextMenu,
-                                  onChanged: widget.onChanged,
-                                  onSubmitted: widget.onSubmitted,
-                                  onEditingComplete: widget.onEditingComplete,
-                                  textInputAction:
-                                      widget.textInputAction ??
-                                      widget.kind.inputAction,
+                                child: Semantics(
+                                  label: widget.label,
+                                  child: EditableText(
+                                    key: _editableTextKey,
+                                    controller: _controller,
+                                    focusNode: _focusNode,
+                                    style: textStyle,
+                                    cursorColor: theme.colors.primary,
+                                    selectionColor: theme.colors.primary
+                                        .withValues(alpha: 0.3),
+                                    backgroundCursorColor: isDark
+                                        ? theme.colors.neutral5
+                                        : theme.colors.neutral3,
+                                    keyboardAppearance: theme.brightness,
+                                    cursorHeight: widget.cursorHeight,
+                                    cursorWidth: widget.cursorWidth,
+                                    obscureText: widget.obscureText,
+                                    autocorrect:
+                                        !widget.isPasswordField &&
+                                        widget.kind.autocorrects,
+                                    enableIMEPersonalizedLearning:
+                                        switch (widget.isPasswordField) {
+                                          true => false,
+                                          false => true,
+                                        },
+                                    enableSuggestions:
+                                        !widget.isPasswordField &&
+                                        widget.kind.suggests,
+                                    smartQuotesType:
+                                        widget.kind.smartQuotesType,
+                                    smartDashesType:
+                                        widget.kind.smartDashesType,
+                                    enableInteractiveSelection:
+                                        selectionEnabled,
+                                    autofillHints: widget.isPasswordField
+                                        ? [AutofillHints.password]
+                                        : widget.autoFillHints,
+                                    keyboardType: widget.isPasswordField
+                                        ? TextInputType.visiblePassword
+                                        : widget.keyboardType,
+                                    inputFormatters: [
+                                      if (widget.maxLength != null)
+                                        LengthLimitingTextInputFormatter(
+                                          widget.maxLength,
+                                        ),
+                                    ],
+                                    maxLines: widget.maxLines,
+                                    minLines: widget.minLines,
+                                    readOnly: widget.readOnly,
+                                    rendererIgnoresPointer: true,
+                                    contextMenuBuilder: _buildContextMenu,
+                                    onChanged: widget.onChanged,
+                                    onSubmitted: widget.onSubmitted,
+                                    onEditingComplete: widget.onEditingComplete,
+                                    textInputAction:
+                                        widget.textInputAction ??
+                                        widget.kind.inputAction,
+                                  ),
                                 ),
                               ),
                             ],
