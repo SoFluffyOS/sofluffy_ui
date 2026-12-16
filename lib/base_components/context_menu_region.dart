@@ -1,13 +1,16 @@
 import 'dart:math' as math;
 
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:sofluffy_ui/base_components/menu_overlay.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 /// Opens a short menu about [child] where the pointer is: on a right-click,
-/// or a long press on a touch screen. With no [entries] it is [child] alone.
-/// Everything in the menu must also be reachable without it.
+/// or a long press on a touch screen. From the keyboard, the Menu key or
+/// Shift+F10 opens it at [child]'s corner while focus is in [child]. With
+/// no [entries] it is [child] alone. Everything in the menu must also be
+/// reachable without it.
 class ContextMenuRegion extends StatefulWidget {
   const ContextMenuRegion({
     super.key,
@@ -51,15 +54,33 @@ class _ContextMenuRegionState extends State<ContextMenuRegion> {
           for (final entry in widget.entries)
             CustomSemanticsAction(label: entry.label): entry.onSelected,
         },
-        child: GestureDetector(
-          excludeFromSemantics: true,
-          behavior: HitTestBehavior.translucent,
-          onSecondaryTapUp: (details) => _open(details.globalPosition),
-          onLongPressStart: (details) => _open(details.globalPosition),
-          child: widget.child,
+        child: CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.contextMenu): _openHere,
+            const SingleActivator(LogicalKeyboardKey.f10, shift: true):
+                _openHere,
+          },
+          child: GestureDetector(
+            excludeFromSemantics: true,
+            behavior: HitTestBehavior.translucent,
+            onSecondaryTapUp: (details) => _open(details.globalPosition),
+            onLongPressStart: (details) => _open(details.globalPosition),
+            child: widget.child,
+          ),
         ),
       ),
     );
+  }
+
+  /// From the keyboard there is no pointer: the menu opens at the bottom
+  /// left of [ContextMenuRegion.child].
+  void _openHere() {
+    final box = context.findRenderObject();
+    if (box is! RenderBox) {
+      return;
+    }
+
+    _open(box.localToGlobal(Offset(0, box.size.height)));
   }
 
   void _open(Offset globalPosition) {
