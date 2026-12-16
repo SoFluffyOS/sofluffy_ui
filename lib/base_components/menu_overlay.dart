@@ -6,7 +6,7 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 /// on a card, over a layer that closes it on a tap anywhere else or Escape.
 /// ↑ and ↓ walk the entries and go round at either end, Home and End jump
 /// to the first and the last, as menus do on every desktop.
-class MenuOverlay extends StatelessWidget {
+class MenuOverlay extends StatefulWidget {
   const MenuOverlay({
     super.key,
     required this.entries,
@@ -19,7 +19,33 @@ class MenuOverlay extends StatelessWidget {
   final List<MenuEntry> entries;
   final VoidCallback onClose;
 
+  @override
+  State<MenuOverlay> createState() => _MenuOverlayState();
+}
+
+class _MenuOverlayState extends State<MenuOverlay> {
   static const _shadow = Color(0x33000000);
+
+  /// The menu takes the keyboard as it opens, also from what had it: a
+  /// menu opened with the Menu key or Shift+F10 is walked with the arrows
+  /// and closed with Escape.
+  final FocusNode _focus = FocusNode(debugLabel: 'menu');
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _focus.requestFocus();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
 
   static KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent) {
@@ -57,8 +83,11 @@ class MenuOverlay extends StatelessWidget {
     final palette = MenuColors.of(context);
 
     return CallbackShortcuts(
-      bindings: {const SingleActivator(LogicalKeyboardKey.escape): onClose},
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): widget.onClose,
+      },
       child: Focus(
+        focusNode: _focus,
         autofocus: true,
         skipTraversal: true,
         onKeyEvent: _onKey,
@@ -70,15 +99,15 @@ class MenuOverlay extends StatelessWidget {
               child: GestureDetector(
                 excludeFromSemantics: true,
                 behavior: HitTestBehavior.opaque,
-                onTap: onClose,
-                onSecondaryTap: onClose,
+                onTap: widget.onClose,
+                onSecondaryTap: widget.onClose,
               ),
             ),
-            placement(
+            widget.placement(
               Semantics(
                 container: true,
                 explicitChildNodes: true,
-                onDismiss: onClose,
+                onDismiss: widget.onClose,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: palette.surface,
@@ -98,14 +127,14 @@ class MenuOverlay extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          for (final entry in entries) ...[
+                          for (final entry in widget.entries) ...[
                             if (entry.startsGroup) const _Divider(),
                             _MenuRow(
                               entry: entry,
-                              keepsIconSpace: entries.any(
+                              keepsIconSpace: widget.entries.any(
                                 (other) => other.icon != null,
                               ),
-                              onClose: onClose,
+                              onClose: widget.onClose,
                             ),
                           ],
                         ],

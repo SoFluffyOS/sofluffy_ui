@@ -47,4 +47,45 @@ void main() {
       expect(find.text('Desktop'), findsOneWidget);
     });
   }
+
+  testWidgets('a menu opened from the keyboard is walked with the arrows, '
+      'Enter picks, Escape closes', (tester) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    final picked = <String>[];
+    await tester.pumpWidget(
+      app(
+        ContextMenuRegion(
+          entries: [
+            MenuEntry(label: 'Open', onSelected: () => picked.add('Open')),
+            MenuEntry(label: 'Pin', onSelected: () => picked.add('Pin')),
+          ],
+          child: Focus(
+            focusNode: focus,
+            child: const SizedBox(width: 200, height: 40),
+          ),
+        ),
+      ),
+    );
+    focus.requestFocus();
+    await tester.pump();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.contextMenu);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+
+    expect(picked, ['Pin']);
+    expect(find.text('Open'), findsNothing);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.contextMenu);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Open'), findsNothing);
+    expect(picked, ['Pin']);
+  });
 }
