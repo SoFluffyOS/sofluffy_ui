@@ -1,5 +1,6 @@
 ## Unreleased
 
+- 🍎 Menus look and work as on a Mac: the row under the pointer or the keys fills with the accent, with its corners nested in the card's, and a ✓ marks a `checked` entry. An entry with `children` opens a submenu beside itself when the pointer rests on it, on a tap, or with → (← goes back).
 - 🍔 `MenuButton` and `MenuEntry`: an icon that opens a short menu under itself. With a `label` it is an outlined button, such as "More".
 - 🖱️ `ContextMenuRegion`: the same menu on a right-click or a long press, where the pointer is.
 - ♿️ Screen readers and keyboards: `Tappable` takes a `semanticLabel` (its `tooltip` when left out) and says "button" for anything with a name; `SwitchToggle` says on or off, takes the focus and flips on Space or Enter; `Button` shows a focus ring; an off switch has an outline you can see on a light page.
