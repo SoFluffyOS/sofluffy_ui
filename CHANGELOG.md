@@ -1,5 +1,6 @@
 ## Unreleased
 
+- 📜 `DialogScrollArea`: the part of a dialog between its title and its buttons, which scrolls once it doesn't fit, with one scrollbar beside it. `ConfirmDialog` and `ContentDialog` use it, so a long message no longer runs under the buttons.
 - 🍎 Menus look and work as on a Mac: the row under the pointer or the keys fills with the accent, with its corners nested in the card's, and a ✓ marks a `checked` entry. An entry with `children` opens a submenu beside itself when the pointer rests on it, on a tap, or with → (← goes back).
 - 🍔 `MenuButton` and `MenuEntry`: an icon that opens a short menu under itself. With a `label` it is an outlined button, such as "More".
 - 🖱️ `ContextMenuRegion`: the same menu on a right-click or a long press, where the pointer is.

@@ -38,7 +38,7 @@ class ConfirmDialog {
             child: DialogCard(
               title: Text(title),
               content: switch (message) {
-                final m? when m.isNotEmpty => Text(m),
+                final m? when m.isNotEmpty => DialogScrollArea(child: Text(m)),
                 _ => null,
               },
               actions: [

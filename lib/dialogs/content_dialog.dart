@@ -17,99 +17,85 @@ class ContentDialog {
     bool useHtmlWidget = false,
     String barrierLabel = 'Dismiss',
   }) async {
-    final controller = ScrollController();
-    try {
-      final result = await DialogCard.show<ConfirmAction>(
-        context,
-        barrierLabel: barrierLabel,
-        builder: (context) {
-          void answer(ConfirmAction action) => context.navigator.pop(action);
-          void close() => context.navigator.pop();
-          void submitPrimaryAction() {
-            if (positiveText != null) {
-              answer(ConfirmAction.positive);
-              return;
-            }
-            if (neutralText != null) {
-              close();
-            }
+    final result = await DialogCard.show<ConfirmAction>(
+      context,
+      barrierLabel: barrierLabel,
+      builder: (context) {
+        void answer(ConfirmAction action) => context.navigator.pop(action);
+        void close() => context.navigator.pop();
+        void submitPrimaryAction() {
+          if (positiveText != null) {
+            answer(ConfirmAction.positive);
+            return;
           }
+          if (neutralText != null) {
+            close();
+          }
+        }
 
-          final negative = switch (negativeText) {
-            final label? => DialogActions.button(
-              label: label,
-              onPressed: () => answer(ConfirmAction.negative),
-            ),
-            null => null,
-          };
-          final positive = switch (positiveText) {
-            final label? => DialogActions.button(
-              label: label,
-              isPrimary: true,
-              onPressed: () => answer(ConfirmAction.positive),
-            ),
-            null => null,
-          };
-          final neutral = switch (neutralText) {
-            final label? => DialogActions.button(
-              label: label,
-              isPrimary: true,
-              onPressed: close,
-            ),
-            null => null,
-          };
+        final negative = switch (negativeText) {
+          final label? => DialogActions.button(
+            label: label,
+            onPressed: () => answer(ConfirmAction.negative),
+          ),
+          null => null,
+        };
+        final positive = switch (positiveText) {
+          final label? => DialogActions.button(
+            label: label,
+            isPrimary: true,
+            onPressed: () => answer(ConfirmAction.positive),
+          ),
+          null => null,
+        };
+        final neutral = switch (neutralText) {
+          final label? => DialogActions.button(
+            label: label,
+            isPrimary: true,
+            onPressed: close,
+          ),
+          null => null,
+        };
 
-          return CallbackShortcuts(
-            bindings: {
-              const SingleActivator(LogicalKeyboardKey.enter):
-                  submitPrimaryAction,
-              const SingleActivator(LogicalKeyboardKey.numpadEnter):
-                  submitPrimaryAction,
-            },
-            child: Focus(
-              autofocus: true,
-              child: DialogCard(
-                title: switch (title) {
-                  final t? => Text(t),
-                  null => null,
+        return CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.enter):
+                submitPrimaryAction,
+            const SingleActivator(LogicalKeyboardKey.numpadEnter):
+                submitPrimaryAction,
+          },
+          child: Focus(
+            autofocus: true,
+            child: DialogCard(
+              title: switch (title) {
+                final t? => Text(t),
+                null => null,
+              },
+              content: DialogScrollArea(
+                child: switch (useHtmlWidget) {
+                  true => HtmlWidget(content),
+                  false => Text(content),
                 },
-                content: RawScrollbar(
-                  controller: controller,
-                  child: SingleChildScrollView(
-                    controller: controller,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        switch (useHtmlWidget) {
-                          true => HtmlWidget(content),
-                          false => Text(content),
-                        },
-                      ],
-                    ),
-                  ),
-                ),
-                actions: [
-                  switch ((positive, negative)) {
-                    (final primary?, final cancel) => DialogActions(
-                      cancel: cancel,
-                      primary: primary,
-                    ),
-                    (null, final cancel?) => DialogActions(primary: cancel),
-                    (null, null) => null,
-                  },
-                  if ((positive ?? negative) != null && neutral != null)
-                    Spacing.v8,
-                  if (neutral != null) DialogActions(primary: neutral),
-                ].nonNulls.toList(),
               ),
+              actions: [
+                switch ((positive, negative)) {
+                  (final primary?, final cancel) => DialogActions(
+                    cancel: cancel,
+                    primary: primary,
+                  ),
+                  (null, final cancel?) => DialogActions(primary: cancel),
+                  (null, null) => null,
+                },
+                if ((positive ?? negative) != null && neutral != null)
+                  Spacing.v8,
+                if (neutral != null) DialogActions(primary: neutral),
+              ].nonNulls.toList(),
             ),
-          );
-        },
-      );
+          ),
+        );
+      },
+    );
 
-      return result ?? ConfirmAction.dismiss;
-    } finally {
-      controller.dispose();
-    }
+    return result ?? ConfirmAction.dismiss;
   }
 }
