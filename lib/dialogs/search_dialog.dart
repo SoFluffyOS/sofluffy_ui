@@ -203,10 +203,11 @@ class _SearchDialogState<T> extends State<SearchDialog<T>>
         child: Container(
           width: 600,
           constraints: BoxConstraints(maxHeight: maxHeight),
+          clipBehavior: Clip.antiAlias,
           decoration: ShapeDecoration(
             color: scaffoldBg,
             shape: RoundedSuperellipseBorder(
-              borderRadius: Spacing.r12,
+              borderRadius: BorderRadius.circular(DialogCard.radius),
               side: BorderSide(color: dividerColor, width: 0.25),
             ),
           ),

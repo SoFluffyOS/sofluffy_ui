@@ -22,6 +22,9 @@ class DialogCard extends StatelessWidget {
     this.maxHeight,
   });
 
+  /// The radius of its corners, and of every other dialog's card.
+  static double get radius => Spacing.d16;
+
   /// Shows [builder]'s dialog, one that draws its own card such as a
   /// [DialogCard], from [context]: in the window's navigator under a
   /// [DialogNavigatorScope], as a sheet where a [DialogPresenter] above
@@ -94,10 +97,7 @@ class DialogCard extends StatelessWidget {
       false => theme.colors.neutral3,
     };
     final screenSize = MediaQuery.sizeOf(context);
-    final inset = switch (isDesktop) {
-      true => Spacing.d20,
-      false => Spacing.d24,
-    };
+    final inset = Spacing.d24;
 
     return Center(
       child: Padding(
@@ -112,6 +112,7 @@ class DialogCard extends StatelessWidget {
           },
         ),
         child: RoundCard(
+          borderRadius: radius,
           padding: EdgeInsets.fromLTRB(inset, inset, inset, 0),
           color: scaffoldBg,
           borderColor: borderColor,

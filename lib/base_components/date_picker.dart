@@ -215,6 +215,7 @@ class _DatePickerDialogContentState extends State<_DatePickerDialogContent> {
       child: Padding(
         padding: EdgeInsets.all(Spacing.d64),
         child: RoundCard(
+          borderRadius: DialogCard.radius,
           padding: EdgeInsets.all(Spacing.d16),
           color: scaffoldBg,
           borderColor: borderColor,
@@ -554,6 +555,7 @@ class _DateRangePickerDialogContentState
       child: Padding(
         padding: EdgeInsets.all(Spacing.d64),
         child: RoundCard(
+          borderRadius: DialogCard.radius,
           padding: EdgeInsets.all(Spacing.d16),
           color: scaffoldBg,
           borderColor: borderColor,
