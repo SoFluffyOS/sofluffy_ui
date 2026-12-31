@@ -103,11 +103,24 @@ void main() {
         final field = await pumpField(tester, kind: kind);
 
         expect(field.autocorrect, isFalse);
-        expect(field.enableSuggestions, isFalse);
         expect(field.smartQuotesType, SmartQuotesType.disabled);
         expect(field.smartDashesType, SmartDashesType.disabled);
       });
     }
+
+    testWidgets('search keeps suggestions, which join letters on Android', (
+      tester,
+    ) async {
+      final field = await pumpField(tester, kind: InputKind.search);
+
+      expect(field.enableSuggestions, isTrue);
+    });
+
+    testWidgets('code turns suggestions off', (tester) async {
+      final field = await pumpField(tester, kind: InputKind.code);
+
+      expect(field.enableSuggestions, isFalse);
+    });
 
     testWidgets('search asks for the keyboard\'s Search key', (tester) async {
       final field = await pumpField(tester, kind: InputKind.search);
