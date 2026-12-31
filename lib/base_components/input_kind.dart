@@ -9,7 +9,7 @@ enum InputKind {
   text,
 
   /// A query, such as a search, Quick Open or a filter: typed as is, with
-  /// the keyboard's Search key.
+  /// the keyboard's suggestions and its Search key.
   search,
 
   /// Code or a name a machine reads, such as a glob, a file or folder name
@@ -20,7 +20,14 @@ enum InputKind {
   bool get autocorrects => this == InputKind.text;
 
   /// Whether the keyboard suggests words above its keys.
-  bool get suggests => this == InputKind.text;
+  ///
+  /// On for [search] too: without suggestions, Android's keyboards don't
+  /// put letters together, so a search in Vietnamese (Telex), or in
+  /// Japanese, can't be typed.
+  bool get suggests => switch (this) {
+    InputKind.text || InputKind.search => true,
+    InputKind.code => false,
+  };
 
   /// Straight quotes for [search] and [code]; the platform's default, by
   /// whether the text is obscured, for [text].

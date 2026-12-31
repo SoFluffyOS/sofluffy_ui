@@ -50,8 +50,9 @@ class InputText extends StatefulWidget {
   final TextInputType? keyboardType;
 
   /// What the field holds: [InputKind.search] and [InputKind.code] turn
-  /// off autocorrect, suggestions and smart punctuation, which a query, a
-  /// glob or a name would otherwise get on a phone's keyboard.
+  /// off autocorrect and smart punctuation, which a query, a glob or a name
+  /// would otherwise get on a phone's keyboard. [InputKind.code] turns off
+  /// suggestions too.
   final InputKind kind;
 
   final ValueChanged<String>? onChanged;
