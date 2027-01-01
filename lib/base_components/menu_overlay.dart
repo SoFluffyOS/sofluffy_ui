@@ -111,11 +111,11 @@ class _MenuOverlayState extends State<MenuOverlay> {
           Positioned.fill(
             // A screen reader closes the menu with its own dismiss
             // gesture, on the card below, not by finding this layer.
-            child: GestureDetector(
-              excludeFromSemantics: true,
+            child: Listener(
               behavior: HitTestBehavior.opaque,
-              onTap: widget.onClose,
-              onSecondaryTap: widget.onClose,
+              // The press itself: a mouse often moves before it lets go,
+              // which makes it no tap.
+              onPointerDown: (_) => widget.onClose(),
             ),
           ),
           widget.placement(

@@ -176,6 +176,37 @@ void main() {
     expect(picked, isEmpty);
   });
 
+  testWidgets('closes on a press outside, before a mouse lets go', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        MenuButton(
+          icon: const IconData(0x2026),
+          tooltip: 'More',
+          entries: [MenuEntry(label: 'Settings', onSelected: () {})],
+        ),
+      ),
+    );
+
+    for (final button in [kPrimaryButton, kSecondaryButton]) {
+      await tester.tap(find.byType(MenuButton));
+      await tester.pumpAndSettle();
+      expect(find.text('Settings'), findsOneWidget);
+      final mouse = await tester.startGesture(
+        const Offset(5, 5),
+        kind: PointerDeviceKind.mouse,
+        buttons: button,
+      );
+      await tester.pump();
+      expect(find.text('Settings'), findsNothing);
+      await mouse.moveBy(const Offset(60, 40));
+      await mouse.up();
+      await tester.pumpAndSettle();
+      expect(find.text('Settings'), findsNothing);
+    }
+  });
+
   testWidgets('with a label it is a button that says so', (tester) async {
     await tester.pumpWidget(
       app(
